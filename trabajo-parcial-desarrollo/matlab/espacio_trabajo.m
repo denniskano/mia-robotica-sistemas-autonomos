@@ -1,10 +1,8 @@
 function [P, Pcorte] = espacio_trabajo(p, n)
 % ESPACIO_TRABAJO  Nube de puntos alcanzables dentro de los límites.
-% Barre q1, q2 y q3 en una grilla de n valores por articulación entre
-% p.qmin y p.qmax, y pasa cada postura por la directa (ecuaciones 6-8).
-% P es 3 x n^3, en metros.
-% Pcorte es el corte x = 0 (plano y-z) de la Figura 5 del artículo:
-% q1 = +-pi/2 con la misma grilla en q2 y q3. Es 3 x 2n^2.
+% p: parametros_robot. n: valores por articulación (si falta, 25).
+% P: 3 x n^3, cada columna es una punta [x; y; z], m.
+% Pcorte: 3 x 2n^2, el corte x = 0 (q1 = ±pi/2), plano y-z.
 
 if nargin < 2
     n = 25;
@@ -23,7 +21,8 @@ Pcorte = [posicion( pi / 2 * ones(size(q2c)), q2c, q3c, p), ...
 end
 
 function xyz = posicion(q1, q2, q3, p)
-A = p.l2 * cos(q2) + p.l3 * cos(q2 + q3);
+% xyz: puntas de muchas posturas a la vez, 3 x N, m. Ecuaciones (6)-(8).
+A = p.l2 * cos(q2) + p.l3 * cos(q2 + q3);   % alcance horizontal, m
 xyz = [cos(q1) .* A; ...
        sin(q1) .* A; ...
        p.l1 + p.l2 * sin(q2) + p.l3 * sin(q2 + q3)];

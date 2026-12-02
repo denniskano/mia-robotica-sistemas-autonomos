@@ -1,6 +1,6 @@
 # Transcripciones
 
-Leídas: clases 1 a 6, y `tips-trabajo-parcial-final.txt`. No se abrió `videos/`. Lo que el docente pide del parcial y del final está en `05-como-pide-el-profesor.md`. El modelo del parcial es Ramzy et al. (2024), en `03-modelo.md`.
+Leídas: clases 1 a 8, y `tips-trabajo-parcial-final.txt`. No se abrió `videos/`. Lo que el docente pide del parcial y del final está en `05-como-pide-el-profesor.md`. El modelo del parcial es Ramzy et al. (2024), en `03-modelo.md`.
 
 ## Lo que la clase 2 ya cierra
 
@@ -24,8 +24,16 @@ El signo de \(z\) del RRP. Las dos escrituras son las que él mismo da: \(z = d_
 
 La singularidad del jacobiano de 3 grados de libertad del RRP. \(\det J = -L_1 L_2 \sin\theta_2 = 0\) cuando \(\theta_2 = 0 \pm n\pi\). \(\theta_2 = 0\) lo muestra como el borde exterior del área de trabajo. Distingue ese borde, donde se pierde un grado de libertad, de las singularidades de adentro, donde las velocidades articulares se van al infinito. La singularidad de muñeca alineada con la primera articulación la menciona y la deja para después.
 
+## Lo que la clase 7 ya cierra
+
+El control de posición en el espacio cartesiano: pseudoinversa del jacobiano, matriz diagonal y error en \(x, y, z\), con tangente hiperbólica sobre el error. El de trayectoria agrega la derivada de la trayectoria. La integración es Euler hacia adelante. El ejemplo con el que lo corre es de cuatro rotativas; la ganancia \(7\), el paso \(0{,}1\) y la consigna \(0{,}5\), \(-0{,}3\), \(-0{,}5\) son de esa demostración, no del brazo de Ramzy.
+
+## Lo que la clase 8 ya cierra
+
+La exposición del parcial dura como máximo 25 minutos. Ese día es solo evaluación. Al entrar a la sala tiene que estar todo proyectado y tienen que estar todos los integrantes.
+
 ## Lo que sigue abierto
 
-1. La opinión personal, el nombre en la carátula y el nombre oficial de la maestría.
-2. Si en la exposición se muestra el control cartesiano, el punto a punto articular, o los dos. El script trae los dos. La clase 6 deja la elección al grupo.
+1. El correo corporativo. Pide que no le escriban al personal, y el audio no dice la dirección.
+2. Si en la exposición se defiende el control cartesiano, el punto a punto articular, o los dos. El script trae los dos. La clase 6 deja la elección. La clase 7 explica el cartesiano y dice que el de trayectoria es la misma idea con otra ley.
 3. La singularidad de adentro que la clase 4 anuncia para el RRP y no calcula. En este antropomórfico, \(A = 0\) (punta en el eje de \(q_1\)) es la que el jacobiano sí deja en cero con \(\sin q_3 \neq 0\).

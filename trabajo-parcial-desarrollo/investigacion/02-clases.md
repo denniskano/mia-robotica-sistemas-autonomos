@@ -1,6 +1,6 @@
 # Lo que sí está en las clases
 
-Se leyeron los archivos de `clase-01` a `clase-08` y las transcripciones de las clases 1 a 6, más `tips-trabajo-parcial-final.txt`. No se abrió `videos/`. Los PDF de pizarra siguen siendo imágenes. Lo que no está en una transcripción sale de los `.mlx` y de los `.m`. Los archivos del control cinemático están en `clase-07` y la misma copia está en `clase-08`.
+Se leyeron los archivos de `clase-01` a `clase-08` y las transcripciones de las clases 1 a 8, más `tips-trabajo-parcial-final.txt`. No se abrió `videos/`. `clase-09` es la sesión de dinámica y no entra en esta lista cinemática. Los PDF de pizarra siguen siendo imágenes. Lo que no está en una transcripción sale de los `.mlx` y de los `.m`. Los archivos del control cinemático están en `clase-07` y la misma copia está en `clase-08`.
 
 ## La práctica no es el antropomórfico
 
@@ -103,6 +103,22 @@ El lazo está en la clase 7, en un brazo de 4 rotativas (no es el de 3). Se ley�
 - Integración de Euler: \(q(k+1) = q(k) + t_s \dot q\).
 
 `clase-05` es un uniciclo en lazo abierto. No entra en este caso.
+
+## Clase 7, en voz
+
+`transcription/mia-ro-sis-au-07.txt`. Él la abre como semana sexta, séptima, y el tema es control cinemático en el espacio cartesiano. Dice que esa sesión es una semana antes del parcial. Ese día entra a los grupos, entre 30 y 40 minutos, solo a dar retroalimentación: no es evaluado. La exposición queda para la semana siguiente, en salas, y ahí sí hay nota.
+
+La ley de posición que escribe es la pseudoinversa del jacobiano por una matriz definida positiva por el error cartesiano. El error es el punto de llegada menos el \(x, y, z\) que da la directa. Encima del error pone tangente hiperbólica. La matriz la quiere diagonal: con eso da por cumplidas la simetría, el determinante positivo, los menores positivos y la entrada \(1,1\) positiva. No pide la demostración.
+
+El brazo con el que lo muestra tiene cuatro rotativas. El jacobiano le sale \(3\times 4\), por eso usa pseudoinversa y no inversa. Esos cuatro ángulos no son los del parcial. El paso de tiempo que dice es \(0{,}1\). La ganancia la elige por tanteo: con tangente hiperbólica pone \(7\); sin ella, prueba \(10\) y el brazo oscila y no llega. Los ángulos iniciales del ejemplo son \(45^\circ\), \(60^\circ\), \(-45^\circ\) y \(0\). La consigna que lee es \(0{,}5\), \(-0{,}3\), \(-0{,}5\). Luego cambia la pose inicial para bajar el sobrepico. Esos números son de esa demostración.
+
+La integración es Euler hacia adelante: el valor siguiente es el actual más el incremento por el periodo. Dentro del lazo vuelve a evaluar la directa. El de trayectoria, dice, es la misma estructura: se cambia la ley y entra la derivada de la trayectoria deseada. Cierra diciendo que esto sigue siendo control cinemático y que la dinámica todavía no es el tema.
+
+Pide que lo que le envíen vaya al correo corporativo. El personal no lo revisa. La dirección no está en el audio.
+
+## Clase 8, en voz
+
+`transcription/mia-ro-sis-au-08.txt` no trae modelo. Dice que ese día es solo evaluación. La exposición dura como máximo 25 minutos, y lo repite. Da de 15 a 20 minutos para organizarse, separa en salas y pide que, al entrar, esté todo proyectado y estén todos los integrantes. Al cierre dice que se ven la semana siguiente.
 
 ## Clase 1, solo la transcripción
 

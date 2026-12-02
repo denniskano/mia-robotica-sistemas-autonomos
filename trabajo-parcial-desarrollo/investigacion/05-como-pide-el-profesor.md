@@ -1,6 +1,6 @@
 # Cómo pide el profesor el parcial y el final
 
-Sale de las transcripciones `mia-ro-sis-au-01.txt` a `mia-ro-sis-au-06.txt` y de `tips-trabajo-parcial-final.txt`. El enunciado escrito del parcial sigue en `01-enunciado.md`. Acá va lo que él dice en clase sobre cómo desarrollarlo.
+Sale de las transcripciones `mia-ro-sis-au-01.txt` a `mia-ro-sis-au-08.txt` y de `tips-trabajo-parcial-final.txt`. El enunciado escrito del parcial sigue en `01-enunciado.md`. Acá va lo que él dice en clase sobre cómo desarrollarlo.
 
 El audio es de reconocimiento de voz. Donde una frase no se entiende, queda marcada y no se convierte en puntaje, fecha ni fórmula. La clase 4 no indica cómo hacer el trabajo: ahí «parcial» es la derivada parcial del Jacobiano.
 
@@ -35,6 +35,12 @@ Fechas que sí dice, y que el audio no termina de cuadrar entre sí:
 - Clase 6: «como todo se va a correr una semana», la exposición pasa a la semana 9. Enseguida corrige el tema de la clase siguiente: no es interpoladores, es la séptima, control en el espacio cartesiano.
 
 Esas dos frases se dejan como las dijo. No armo un calendario único.
+
+En la clase 7 él mismo la llama semana sexta, séptima, y dice que es una semana antes del parcial. Ese día da de 30 a 40 minutos de salas y aclara que no evalúa: solo retroalimenta. La exposición queda para la semana siguiente. En la clase 8 dice que ese día es solo evaluación y que la exposición dura como máximo 25 minutos. Da de 15 a 20 minutos para organizarse, separa en salas y pide que esté todo proyectado y que estén todos los integrantes. Al cerrar, dice que se ven la semana siguiente. El tope de 25 minutos es lo que queda dicho. No lo convierto en la duración que hay que llenar.
+
+La ley que escribe en la clase 7, para ir de un punto a otro sin importar el camino, es la pseudoinversa del jacobiano por una matriz diagonal por el error cartesiano, y sobre el error pone tangente hiperbólica. El error es la consigna menos la posición que devuelve la directa. Integra con Euler hacia adelante. El seguimiento, dice, cambia solo la ley: entra además la derivada de la trayectoria. El brazo de esa simulación tiene cuatro rotativas, así que el jacobiano es \(3\times 4\). La ganancia \(7\), el paso de \(0{,}1\) y el punto \(0{,}5\), \(-0{,}3\), \(-0{,}5\) son de ese ejemplo. No los paso al antropomórfico de 3 grados de libertad.
+
+En esa misma clase pide el correo corporativo. El personal no lo revisa. La dirección no está en el audio.
 
 El formato de carátula, opinión personal, conclusiones, recomendaciones, APA y anexos está en el PDF, no lo vuelve a dictar en estas transcripciones.
 

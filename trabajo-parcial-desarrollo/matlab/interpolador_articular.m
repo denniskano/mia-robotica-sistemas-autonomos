@@ -1,20 +1,22 @@
 function [q, qp, qpp] = interpolador_articular(qi, qf, t, tipo)
 % INTERPOLADOR_ARTICULAR  Polinomio de la clase 6, reposo a reposo.
-% tipo = "cubica" o "quintica". Coeficientes iguales a los mlx del curso.
-% qi y qf son 3x1. t es un vector fila. q es 3 x numel(t).
+% qi, qf: postura inicial y final, 3x1, rad. t: instantes, fila, s.
+% tipo: "cubica" (velocidad nula en los extremos) o "quintica"
+% (velocidad y aceleración nulas). q, qp, qpp: posición, velocidad y
+% aceleración articular, cada una 3 x numel(t).
 
 qi = qi(:);
 qf = qf(:);
-Delta = qf - qi;
-tf = t(end) - t(1);
+Delta = qf - qi;          % desplazamiento articular, rad
+tf = t(end) - t(1);       % duración, s
 if tf <= 0
     error('El tiempo final tiene que ser mayor que el inicial.');
 end
-tau = t - t(1);
+tau = t - t(1);          % tiempo desde el inicio, s
 
 if tipo == "cubica"
-    a0 = qi;
-    a1 = zeros(3, 1);
+    a0 = qi;                       % coeficientes del polinomio, por articulación
+    a1 = zeros(3, 1);              % a1 = 0: velocidad inicial nula
     a2 = 3 * Delta / tf^2;
     a3 = -2 * Delta / tf^3;
     q = a0 + a1 .* tau + a2 .* tau.^2 + a3 .* tau.^3;

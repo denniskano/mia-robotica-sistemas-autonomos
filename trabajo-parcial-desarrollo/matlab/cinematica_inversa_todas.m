@@ -1,10 +1,10 @@
 function [Q, etiquetas] = cinematica_inversa_todas(xyz, p)
 % CINEMATICA_INVERSA_TODAS  Las cuatro soluciones geométricas.
-% Combina los dos signos de cintura (q1 o q1 + pi) con los dos signos de
-% codo (signo de sin(q3)). Q es 3x4; cada columna es una solución.
-% Una columna queda en NaN si ese punto no tiene esa solución.
+% xyz: punta [x; y; z], m. p: parametros_robot.
+% Q: 3x4. Cada columna es una [q1; q2; q3], rad, o NaN si no existe.
+% etiquetas: nombre de cada columna (cintura y codo).
 
-combinaciones = [ 1,  1; ...
+combinaciones = [ 1,  1; ...   % filas: [cintura, codo]
                   1, -1; ...
                  -1,  1; ...
                  -1, -1];
