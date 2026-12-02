@@ -1,4 +1,7 @@
 /*
 !.gitignore
 !trabajo-parcial-desarrollo/
+!trabajo-clase/
+trabajo-clase/*
+!trabajo-clase/modelo-3gdl/
 .DS_Store
