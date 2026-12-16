@@ -475,6 +475,18 @@ Para mostrar en vivo en MATLAB Online hay una versión, \texttt{matlab/demo\_pic
 
 \fig{demo_t75}{0.95}{Cuadro del video de la demostración en \(t=7{,}5\)~s. A la izquierda, PD + G; a la derecha, par calculado PID con red deseada. La pieza roja ya está sobre B en el segundo caso.}{fig:demo}
 
+\subsection{Visión artificial: la cámara encuentra la pieza}
+
+Para cerrar el ciclo ``ve, calcula, agarra'', una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar, no siempre en A. El código está en \texttt{python/vision.py} y \texttt{python/fase4\_vision.py}.
+
+\paragraph{Cámara y calibración.} La cámara es un modelo pinhole sin distorsión de 640\(\times\)480~px, con \(f=800\)~px, a 1,0~m sobre la mesa. Su pose real tiene 3° de guiñada y 1,5° de inclinación que el programa no conoce; son supuestos, no medidas. La imagen sintética incluye la mesa, el obstáculo, seis marcadores verdes y la pieza roja (un cubo de 0,04~m con la tapa a 0,06~m, la altura del punto A), con ruido de píxel, desenfoque y luz distinta en cada imagen. La calibración detecta los marcadores, de posición conocida, y obtiene la homografía píxel \(\to\) metros con \texttt{cv2.findHomography}; no usa la pose verdadera. Los marcadores están sobre una placa a la altura de la tapa: si se calibra en la mesa y se aplica a la tapa, el paralaje produce 12~mm de error medio.
+
+\paragraph{Detección.} Se umbraliza en HSV (el rojo cruza el tono 0, por eso son dos rangos), se toma el contorno de mayor área y su centroide por momentos. El punto en metros pasa por la homografía y entra a la inversa híbrida (red más DLS) de la IA A; el par calculado PID con red deseada, sobre la planta real y con el encoder de 12 bits, hace el resto.
+
+\paragraph{Resultados.} Con 100 posiciones al azar en el lado de A, a más de 0,05~m del obstáculo (semilla fija), el error de detección tiene media 0,31~mm, p95 0,42~mm y máximo 0,55~mm. En 50 tareas completas con el punto detectado, la punta queda a 0,33~mm de la pieza verdadera al agarrar (p95 0,46~mm, máximo 0,57~mm) y a 0,06~mm de B al soltar; el éxito (menos de 5~mm) es del 100\,\%, sin tocar el obstáculo. La punta llega a 0,05~mm del punto detectado: casi todo el error del agarre es el de la cámara. Se corrieron 50 tareas y no 100 porque cada una tarda unos 20~s y el equipo se compartía. Es un render con el ruido que definimos nosotros: una cámara real añadiría distorsión del lente, error de calibración y reflejos. La figura~\ref{fig:vision} muestra la imagen y la detección; el video está en \texttt{demo/vision\_pick.mp4}.
+
+\fig{f4_vision_camara}{0.7}{Imagen de la cámara virtual con la pieza detectada (cruz verde) y los marcadores de calibración (círculos).}{fig:vision}
+
 \section{Opinión personal}
 
 La decisión que más discutimos fue el centro de masa. El artículo usa uno en \(M\) y otro en \(G\), y copiar sus ecuaciones era lo más corto. Pero con esos valores el centro de masa cae fuera del eslabón o en la punta, y la dinámica deja de ser la de un cuerpo físico. Preferimos un modelo de forma cerrada con el centro de masa medido desde la articulación anterior, el mismo en \(D\) y en \(G\). Después comprobamos que el álgebra del artículo es la nuestra con su centro de masa, y eso nos dio la seguridad de que la diferencia estaba en la masa y no en el método. Publicar una ecuación no la vuelve utilizable: hay que comprobarla.
@@ -559,6 +571,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item Par máximo de \(\pm 5\)~N\,m por motor, 1,5 veces el máximo nominal de la tarea (3,39~N\,m). El artículo no da los motores.
 \item En el control nominal se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1~kHz. La evaluación agrega el sensor (encoder de 12 bits, velocidad filtrada, 1~ms de retardo) y mide su efecto.
 \item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
+\item La cámara (pinhole, 1,0~m de altura, \(f=800\)~px), su pose, el ruido de la imagen, la pieza de 0,04~m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
 \end{itemize}
 
@@ -572,6 +585,7 @@ Desde la raíz del repositorio:
 \item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\item Visión artificial: \texttt{python trabajo-final/python/fase4\_vision.py} (unos 8 minutos).
 \end{itemize}
 En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
 

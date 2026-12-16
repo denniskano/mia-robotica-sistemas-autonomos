@@ -359,6 +359,21 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 \end{columns}
 \end{frame}
 
+\begin{frame}{Visión artificial: la cámara encuentra la pieza}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\figuraa{f4_vision_camara.png}{Cámara virtual; la cruz verde marca la pieza detectada.}{0.5}
+\end{column}
+\begin{column}{0.44\textwidth}
+\cifra{0,31 mm}{error medio de detección (máximo 0,55 mm, 100 piezas)}
+\vspace{0.5em}
+\cifra{0,33 mm}{error de la punta al agarre, 50 tareas, 100 \% de éxito}
+\end{column}
+\end{columns}
+\vspace{0.4em}
+{\small Render con ruido y luz variable, calibración con marcadores y \texttt{cv2.findHomography}, umbral HSV. El punto entra a la inversa híbrida y al PID con red deseada. Supuesto: cámara y ruido simulados.}
+\end{frame}
+
 \begin{frame}{Conclusiones}
 \begin{itemize}
 \setlength{\itemsep}{0.45em}

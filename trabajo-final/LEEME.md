@@ -279,6 +279,43 @@ python trabajo-final/python/demo.py
 
 El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tarda de 5 a 35 minutos, según los núcleos que tenga libres. El segundo renderiza el video y el GIF en unos minutos. Ambos necesitan `python/modelos/residuo.npz`, que genera `fase2_identificacion.py`.
 
+## Fase 4: visión artificial
+
+Una cámara virtual mira la mesa desde arriba, OpenCV encuentra la pieza roja y su posición en metros entra a la cinemática inversa y al control. Cierra el ciclo «ve, calcula, agarra». Código en `python/vision.py` y `python/fase4_vision.py`; salidas en `python/resultados/vision.json`, `python/figuras/f4_vision_*.png` y `demo/vision_pick.mp4` y `.gif`.
+
+### Cámara y calibración
+
+- Cámara pinhole sin distorsión, 640 × 480 px, \(f = 800\) px, a 1,0 m sobre la mesa y centrada en (0,32; 0) m. La pose real tiene 3° de guiñada y 1,5° de inclinación que el programa no conoce. Son supuestos, no medidas.
+- Imagen sintética: mesa, obstáculo, seis marcadores verdes y la pieza (cubo de 0,04 m con la tapa a \(z = 0{,}06\) m, la altura del punto A). Ruido gaussiano de 4 niveles, desenfoque de 0,8 px y luz distinta en cada imagen (ganancia de 0,7 a 1,25 y gradiente de hasta 20 %). Semilla fija.
+- Calibración: se detectan los marcadores y `cv2.findHomography` da la homografía píxel → metros. No usa la pose verdadera. Los marcadores están sobre una placa a la altura de la tapa, así que la homografía es la del plano que se mide. Si se calibra en la mesa (\(z = 0\)) y se aplica a la tapa, el error de paralaje es de 12 mm de media (17 mm como máximo): la altura de la pieza hay que tenerla en cuenta.
+- Detección: umbral en HSV (el rojo cruza el tono 0, se usan dos rangos), apertura, contorno de mayor área y centroide por momentos. Si se ven las caras laterales, más oscuras, se queda con la tapa (clase brillante de Otsu).
+
+### Resultados
+
+100 posiciones al azar de la pieza en \(x \in [0{,}25;\ 0{,}40]\) m, \(y \in [0{,}10;\ 0{,}26]\) m (lado de A, a más de 0,05 m del obstáculo), semilla 0.
+
+| Qué | Media | p95 | Máx |
+|---|---|---|---|
+| Error de detección (100 piezas) | 0,31 mm | 0,42 mm | 0,55 mm |
+| Error de la punta al agarre, contra la pieza verdadera (50 tareas) | 0,33 mm | 0,46 mm | 0,57 mm |
+| Error de la punta al soltar, contra B (50 tareas) | 0,06 mm | 0,09 mm | 0,10 mm |
+
+Las 50 tareas completas se corren con la inversa híbrida (red + DLS) y el par calculado PID con la red deseada sobre la planta real con encoder de 12 bits (el mejor de la fase 3). Éxito (< 5 mm al agarre): 100 %. Ninguna toca el obstáculo ni satura el par. La punta llega a 0,05 mm del punto detectado; casi todo el error del agarre es el de la cámara. Se corren 50 y no 100 tareas porque cada una tarda unos 20 s y el equipo se compartía; las 100 posiciones sí se usan en la detección.
+
+Límite: el resultado es de un render con ruido que nosotros definimos. Con una cámara real habría distorsión del lente, error de calibración y reflejos que aquí no están.
+
+Figuras: `f4_vision_camara.png` (imagen con la detección), `f4_vision_error.png` (histograma del error y efecto de calibrar en la mesa) y `f4_vision_agarre.png` (error de la cámara contra error de la punta). Demo: `demo/vision_pick.mp4` y `.gif`, con la imagen de la cámara junto al brazo.
+
+`control.tarea_pick_and_place(p, A=None, ik=None)` acepta ahora un punto de agarre y una inversa propios; sin argumentos devuelve la misma tarea de siempre.
+
+### Correr la fase 4
+
+```powershell
+python trabajo-final/python/fase4_vision.py
+```
+
+Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `python/modelos/residuo.npz`.
+
 ## Supuestos
 
 - \(k\) en N·m/rad y \(c\) en N·m·s/rad. El paper no imprime las unidades. La rigidez la midieron ellos; el amortiguamiento lo suponen.
@@ -292,6 +329,7 @@ El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tar
 - Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. La fase 3 agrega el sensor (encoder de 12 bits, velocidad filtrada, 1 ms de retardo) y mide su efecto.
 - Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
+- Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
 ## Fases siguientes
 

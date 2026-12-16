@@ -15,13 +15,22 @@ import dinamica as dn
 TAU_MAX = 5.0  # N m, supuesto: 1.5x el maximo nominal de la tarea (3.39 N m)
 
 
-def tarea_pick_and_place(p):
-    """Tarea fija S9: home, sobreA, A, sobreA, sobreB, B, sobreB, home."""
+def tarea_pick_and_place(p, A=None, ik=None):
+    """Tarea fija S9: home, sobreA, A, sobreA, sobreB, B, sobreB, home.
+
+    A (opcional, fase 4): punto de agarre (3,) distinto del nominal, p. ej. el que detecta la
+    camara; sobreA queda 0.16 m encima, como en la tarea fija. ik(xyz, p) -> q (opcional):
+    inversa a usar en vez de la geometrica. Sin argumentos la tarea es la de siempre."""
     xyz = {"home": np.array([0.24, 0.0, 0.33]),
            "sobreA": np.array([0.32, 0.18, 0.22]), "A": np.array([0.32, 0.18, 0.06]),
            "sobreB": np.array([0.32, -0.18, 0.22]), "B": np.array([0.32, -0.18, 0.06])}
+    if A is not None:
+        xyz["A"] = np.asarray(A, dtype=float)
+        xyz["sobreA"] = xyz["A"] + np.array([0.0, 0.0, 0.16])
     q_home = np.deg2rad([0.0, 90.0, -90.0])
-    q = {k: ci.inversa(v, p, codo=-1, cintura=1) for k, v in xyz.items() if k != "home"}
+    if ik is None:
+        ik = lambda v, pp: ci.inversa(v, pp, codo=-1, cintura=1)
+    q = {k: ik(v, p) for k, v in xyz.items() if k != "home"}
     puntos = np.array([q_home, q["sobreA"], q["A"], q["sobreA"],
                        q["sobreB"], q["B"], q["sobreB"], q_home])
     duraciones = np.array([1.5, 1.0, 1.0, 1.5, 1.0, 1.0, 1.5])
