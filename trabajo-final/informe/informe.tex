@@ -271,6 +271,82 @@ El par calculado reduce el error de la punta de 64,43 a 4,41~mm. Ninguna punta e
 
 \fig{f2_03_par}{0.72}{Par en cada articulación. El máximo, 3,39~N\,m, queda por debajo del límite de 5~N\,m.}{fig:par}
 
+\subsubsection{Lazo discreto y retenedor de orden cero}
+\label{sec:discreto}
+
+El controlador es un programa: calcula una muestra \(u[k]\) cada \(T=1\)~ms. Entre dos muestras, el retenedor de orden cero (ZOH) mantiene el par constante, \(u(t)=u[k]\) para \(kT\le t<(k+1)T\). Su función de transferencia es
+\begin{equation}
+G_h(s)=\frac{1-e^{-sT}}{s},\qquad G_h(j\omega)=T\,\frac{\sin(\omega T/2)}{\omega T/2}\,e^{-j\omega T/2}.
+\end{equation}
+En la banda del lazo, el retenedor equivale a un retardo de \(T/2\). Con \(\omega_n=40\)~rad/s atrasa la fase 1,15° a 1~ms, y 22,9° a 20~ms.
+
+\paragraph{Modelo discreto.} Seguimos el procedimiento del ejemplo \texttt{Softsensor1.m} de la Clase~11: discretizar el modelo de estados con \texttt{c2d} y simular \(x[k+1]=A_k x[k]+B_k u[k]\). Para eso linealizamos el brazo en reposo en un punto \(q_0\). En reposo, el término de Coriolis es de segundo orden y desaparece:
+\begin{equation}
+D_0\,\delta\ddot q+c\,\delta\dot q+\Big(K+\tfrac{\partial G}{\partial q}\Big)\delta q=\delta\tau,\qquad
+A=\begin{bmatrix}0&I\\-D_0^{-1}\big(K+\tfrac{\partial G}{\partial q}\big)&-D_0^{-1}c\end{bmatrix},\quad
+B=\begin{bmatrix}0\\D_0^{-1}\end{bmatrix}.
+\end{equation}
+Como el ZOH mantiene la entrada constante, la discretización es exacta:
+\begin{equation}
+A_k=e^{AT},\qquad B_k=\int_0^T e^{As}\,ds\;B .
+\end{equation}
+Es lo mismo que \texttt{c2d(A,B,T)} con su opción por defecto, \texttt{'zoh'}. La calculamos con la matriz aumentada de Van Loan, \(e^{\left[\begin{smallmatrix}A&B\\0&0\end{smallmatrix}\right]T}=\left[\begin{smallmatrix}A_k&B_k\\0&I\end{smallmatrix}\right]\), que solo necesita \texttt{expm}.
+
+En home, la planta sola tiene polos en \(-505{,}5\), \(-240{,}3\), \(-56{,}3\), \(-1{,}3\), \(-1{,}3\) y \(-0{,}7\)~s\(^{-1}\). Los modos rápidos vienen del amortiguamiento \(c=1{,}30\)~N\,m\,s/rad, que es grande frente a las inercias del brazo.
+
+Cada controlador linealizado es \(u[k]=-K_x\,x[k]\). El PID suma \(K_z z[k]\), con \(z[k+1]=z[k]-T\,\delta q[k]\), igual que \texttt{ley\_par\_calculado\_pid}. El retardo de una muestra del sensor de la fase~3 se modela aumentando el estado con \(x[k-1]\). El lazo cerrado queda \(x_c[k+1]=F\,x_c[k]\), y es estable si todos los polos de \(F\) cumplen \(|z|<1\).
+
+Las ganancias lineales se comprobaron contra las leyes reales de \texttt{control.py}, por diferencias finitas. La discretización se comprobó contra Runge--Kutta fino. Ambas pruebas están en \texttt{test\_discreto.py}.
+
+\paragraph{Resultados.} El cuadro~\ref{tab:discreto} da el radio espectral a 1~kHz y el periodo límite de cada controlador. El límite es el menor valor entre home y A, con y sin la carga.
+
+\begin{table}[ht]
+\centering
+\caption{Lazo discreto con ZOH. \(\max|z|\) en home a \(T=1\)~ms y periodo de muestreo límite de estabilidad.}
+\label{tab:discreto}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controlador & \(\max|z|\) a 1~ms & \(T\) límite (ms) & \(T\) límite con retardo (ms) \\
+\midrule
+PD + G & 0,9968 & 27,6 & 18,2 \\
+Par calculado & 0,9683 & 78,1 & 36,8 \\
+Par calculado PID & 0,9749 & 16,1 & 6,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En PD + G y en el par calculado, el polo que sale del círculo es real y cruza por \(z=-1\). Es el modo rápido del amortiguamiento: el par retenido corrige de más y el error cambia de signo en cada muestra. En el PID sale un par complejo cerca de \(z=0{,}92\pm0{,}39j\), una oscilación lenta de la integral (figura~\ref{fig:planoz}).
+
+A 1~ms, los polos discretos corresponden a \(s=\ln z/T\). En el par calculado se mueven poco: de \(-40\) doble a \(-40{,}1\pm3{,}6j\), \(-36{,}6\pm11{,}7j\) y \(-32{,}2\pm16{,}0j\). El muestreo apenas modifica el diseño continuo.
+
+\fig{f4_discreto_plano_z}{0.98}{Lugar de los polos del lazo cerrado en el plano \(z\) al variar el periodo de muestreo, de 0,5 a 120~ms (color). Las cruces negras son \(T=1\)~ms.}{fig:planoz}
+
+\paragraph{Barrido sobre la tarea no lineal.} Para comprobar el análisis lineal en el robot completo, \texttt{simular\_lazo} recibe un periodo de control \(T\) distinto del paso de integración. La ley se evalúa cada \(T\), el retenedor mantiene el par y Runge--Kutta sigue avanzando cada 1~ms. Así se mide el efecto del retenedor y no la rigidez numérica del integrador. El cuadro~\ref{tab:barridoT} muestra el resultado.
+
+\begin{table}[ht]
+\centering
+\caption{Error máximo de la punta (mm) en la tarea con carga según el periodo de muestreo. Entre paréntesis, el tiempo saturado cuando no es cero.}
+\label{tab:barridoT}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\(T\) (ms) & 1 & 5 & 10 & 15 & 20 & 30 & 60 & 80 \\
+\midrule
+PD + G & 64,4 & 64,7 & 64,9 & 65,2 & 65,4 & 65,9 & 73,9 (46\,\%) & 100,4 (44\,\%) \\
+Par calculado & 4,4 & 4,4 & 4,5 & 5,1 & 5,7 & 6,8 & 8,7 & 28,8 (2\,\%) \\
+Par calculado PID & 1,0 & 1,0 & 1,1 & 1,2 & 27,1 (5\,\%) & 58,3 (26\,\%) & 105,5 (82\,\%) & 178,7 (93\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La simulación no lineal confirma el modelo discreto. El PID se rompe entre 15 y 20~ms (predicción: 16 a 18~ms). PD + G empieza a saturar entre 30 y 40~ms (predicción: 28 a 34~ms, según el punto y la carga). El par calculado se degrada entre 60 y 80~ms (predicción: 78 a 90~ms). La saturación a \(\pm5\)~N\,m acota la inestabilidad: el brazo vibra contra el límite en lugar de divergir.
+
+\fig{f4_discreto_barrido}{0.95}{Izquierda: radio espectral del lazo cerrado lineal contra \(T\), sin retardo (continua) y con un paso de retardo (discontinua). Derecha: error máximo de la punta en la tarea no lineal; las líneas punteadas son los límites lineales.}{fig:barridoT}
+
+\fig{f4_discreto_retenedor}{0.95}{Efecto del retenedor en el par calculado. Izquierda: par del hombro, escalonado cada \(T\). Derecha: error de la punta con 1 y con 20~ms.}{fig:retenedor}
+
+\paragraph{Por qué 1~kHz.} El controlador más exigente es el PID, que se vuelve inestable a 16~ms, o a 6,7~ms con el retardo del sensor. A 1~kHz el margen es de 16 veces, o de 6,7 veces con el retardo. Además, hasta 10~ms el error casi no cambia (PID: 1,0 a 1,1~mm), así que a 1~ms el lazo discreto se comporta como el continuo para el que se diseñaron las ganancias. Con el retenedor, el lazo atrasa solo 1,15° de fase.
+
 \subsection{Aplicación de IA A: cinemática inversa con una red}
 \label{sec:iaa}
 
@@ -495,6 +571,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item El modelo dinámico de forma cerrada, programado en MATLAB y en Python, coincide con el simbólico y cumple las propiedades físicas: \(\dot D-2C\) antisimétrica, energía conservada sin amortiguamiento y decreciente con él. El par inverso del movimiento del paper devuelve la referencia.
 \item El artículo usa dos centros de masa distintos para el mismo eslabón. Su álgebra coincide con la nuestra, cambiando solo ese dato, con diferencias del orden de \(10^{-15}\). Además, el Apéndice A trae erratas en (A1), (A4) y (A8). No se puede comparar el ensayo dinámico número a número porque el artículo no publica sus curvas medidas.
 \item Sobre la planta nominal con carga, el par calculado baja el error máximo de la punta de 64,43 a 4,41~mm con \(\omega_n=40\)~rad/s, sin sobrepico y sin saturar.
+\item El lazo discreto con retenedor de orden cero, discretizado como \texttt{c2d}, es estable a 1~kHz con margen. El controlador más exigente, el PID, se vuelve inestable a 16~ms, o a 6,7~ms con el retardo del sensor. La simulación no lineal confirma esos límites.
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
@@ -572,8 +649,9 @@ Desde la raíz del repositorio:
 \item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\item Lazo discreto y retenedor: \texttt{python trabajo-final/python/fase4\_discreto.py} (alrededor de 2 minutos).
 \end{itemize}
-En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
+En MATLAB Online, \texttt{simular\_fase1}, \texttt{simular\_fase2\_control} y \texttt{simular\_fase4\_discreto}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}
 

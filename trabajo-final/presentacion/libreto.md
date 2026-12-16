@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Quince láminas. Tiempo hablado: 12 min 40 s (760 s) más la demostración de unos 2 min (la lámina 14 incluye el video), unos 15 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
+Sigue `presentacion.pdf`. Dieciséis láminas. Tiempo hablado: 13 min 40 s (820 s) más la demostración de unos 2 min (la lámina 15 incluye el video), unos 16 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo.
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (demostración, 120 s), 15 (50 s). Suma: 760 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (demostración, 120 s), 16 (50 s). Suma: 820 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -80,7 +80,17 @@ Sobre la planta nominal, con la carga, el par calculado sigue la trayectoria: er
 
 Al soltar en B el error es de 3,32 milímetros con el par calculado. Con el PD es de 7,23, pero en el recorrido el error de la punta llega a 64 milímetros. Ninguno satura. Las tablas de MATLAB y de Python coinciden.
 
-## 9. IA A: una red que siembra la cinemática inversa
+## 9. Lazo discreto y retenedor de orden cero
+
+Voz: Dávila. Unos 60 segundos. Señalar el bloque del retenedor, después la tabla y al final el 16.
+
+El controlador es un programa: calcula el par una vez por milisegundo. Entre dos cálculos, el retenedor de orden cero mantiene el par constante. Eso equivale a un retardo de medio periodo: a 1 milisegundo atrasa apenas 1,15 grados la fase del lazo.
+
+Para analizarlo hicimos lo mismo que el ejemplo de la Clase 11: linealizamos el brazo en reposo y lo discretizamos con c2d, que usa el retenedor. Queda x de k más 1 igual a A k por x de k más B k por u de k. El lazo cerrado es estable si todos sus polos están dentro del círculo unitario.
+
+La tabla da el periodo al que cada controlador se vuelve inestable. El más exigente es el PID: 16 milisegundos, o 6,7 si sumamos el retardo del sensor. A 1 kilohercio tenemos 16 veces de margen. Lo confirmamos en la simulación no lineal: el PID se rompe entre 15 y 20 milisegundos, como predice el modelo.
+
+## 10. IA A: una red que siembra la cinemática inversa
 
 Voz: Mancilla. Unos 60 segundos. Señalar los tres números.
 
@@ -90,7 +100,7 @@ Su valor está en sembrar el método de mínimos cuadrados amortiguados, DLS. Co
 
 Esas 38 fallas tienen el codo casi extendido, cerca de una singularidad. Ahí el jacobiano es casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro. Es lo esperable.
 
-## 10. IA B: la red aprende lo que el modelo no sabe
+## 11. IA B: la red aprende lo que el modelo no sabe
 
 Voz: Paitan. Unos 65 segundos. Señalar la curva verde del gráfico.
 
@@ -100,7 +110,7 @@ Entrenamos una red 10-64-64-3 con 60 trayectorias generadas con el modelo dinám
 
 La red generaliza a cargas que no vio: 2,23 milímetros con 0,06 kilos. En el movimiento del artículo, que no es de la tarea, el pico es de 11,93 milímetros, cerca del borde de la región de entrenamiento. Interpola bien y extrapola peor.
 
-## 11. Estudio de robustez: 100 robots distintos
+## 12. Estudio de robustez: 100 robots distintos
 
 Voz: Gutierrez. Unos 55 segundos.
 
@@ -110,7 +120,7 @@ Un agarre es exitoso si la pieza cae a menos de 5 milímetros de B, no toca el o
 
 Agregamos dos controladores: el par calculado PID, con acción integral, y el PID con la red alimentada por la referencia, para que el ruido del sensor no entre por la red.
 
-## 12. Resultados de robustez
+## 13. Resultados de robustez
 
 Voz: Dávila. Unos 65 segundos. Señalar la línea roja de 5 milímetros y las barras verdes.
 
@@ -120,7 +130,7 @@ PD más gravedad: 0 por ciento. Par calculado: 0. Par calculado con la red de la
 
 La diferencia está en la acción integral. Los controladores sin integral no pasan del 24 por ciento. Con integral llegan al 100, y la red añade precisión.
 
-## 13. Hallazgos principales
+## 14. Hallazgos principales
 
 Voz: Koc. Unos 60 segundos. Señalar las tres tarjetas, de izquierda a derecha.
 
@@ -132,7 +142,7 @@ Tres: una red identificada pertenece a su robot. Aplicada a otro, el par calcula
 
 Y una observación honesta: con wn igual a 25, el PID con red deseada da la misma precisión con la mitad de sacudida en el par. Lo medimos solo sobre la planta real, no en el Monte Carlo.
 
-## 14. Demostración en simulación
+## 15. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -144,7 +154,7 @@ Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red
 
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
 
-## 15. Conclusiones
+## 16. Conclusiones
 
 Voz: Mancilla. Unos 50 segundos.
 
@@ -171,6 +181,10 @@ Cualquiera del grupo.
 **¿Y el ruido del sensor?** Casi no mueve el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par, y esa sacudida crece con wn y con Kd. Por eso alimentamos la red con la referencia y no con la medición.
 
 **¿Qué son las fallas de DLS?** Son 38 de 4000 puntos desde la red, contra 232 desde home. Todas tienen el codo casi extendido, cerca de una singularidad: el jacobiano está casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro.
+
+**¿Por qué el retenedor equivale a un retardo de T/2?** Porque mantener una muestra constante durante T es, en promedio, entregarla medio periodo tarde. Su función de transferencia, 1 menos e a la menos sT, sobre s, tiene fase de menos omega por T sobre 2. Con wn igual a 40 y T de 1 milisegundo son 1,15 grados.
+
+**¿Por qué el PID aguanta menos periodo que el par calculado?** Sus ganancias son más altas: Kp es 3 veces y Kd 1,5 veces las del par calculado. Además, la integral agrega atraso de fase. Las dos cosas lo hacen más sensible al retardo del retenedor. Al crecer T sale del círculo un par complejo, una oscilación lenta. En PD más gravedad y en el par calculado, en cambio, sale un polo real por z igual a menos 1: el modo rápido del amortiguamiento, que cambia de signo en cada muestra.
 
 **¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos y da la misma tabla. La red y el PID están solo en Python, y la demostración de MATLAB no los incluye.
 

@@ -103,7 +103,7 @@ Necesita numpy, y matplotlib para las figuras (`python/requirements.txt`). `pyth
 
 Pick and place con un obstáculo en el medio: home → sobre A → A (agarra 0,04 kg) → sobre A → sobre B → B (suelta) → sobre B → home. A = (0,32; 0,18; 0,06) m y B = (0,32; −0,18; 0,06) m. El traslado va a z = 0,22 m, por encima de la caja del obstáculo (x de 0,20 a 0,45 m, |y| < 0,05 m, z < 0,15 m). Cada tramo es una quíntica articular entre las inversas geométricas de los puntos (codo abajo), con velocidad y aceleración nulas en los extremos. Dura 8,5 s. La carga se modela como una masa puntual en la punta, fusionada al eslabón 3 con Steiner.
 
-El lazo es digital: el par se calcula cada 1 ms, se satura a ±5 N·m y queda constante durante el paso (retenedor de orden cero), mientras Runge–Kutta 4 integra la planta.
+El lazo es digital: el par se calcula cada 1 ms, se satura a ±5 N·m y queda constante durante el paso (retenedor de orden cero), mientras Runge–Kutta 4 integra la planta. La sección «Fase 4: lazo discreto y retenedor» lo analiza en el plano z.
 
 ### Controladores
 
@@ -278,6 +278,40 @@ python trabajo-final/python/demo.py
 ```
 
 El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tarda de 5 a 35 minutos, según los núcleos que tenga libres. El segundo renderiza el video y el GIF en unos minutos. Ambos necesitan `python/modelos/residuo.npz`, que genera `fase2_identificacion.py`.
+
+## Fase 4: lazo discreto y retenedor
+
+El controlador calcula el par cada \(T = 1\) ms y el retenedor de orden cero (ZOH) lo mantiene constante entre muestras. Su función de transferencia es \(G_h(s) = (1 - e^{-sT})/s\), que equivale a un retardo de \(T/2\): con \(\omega_n = 40\) rad/s atrasa 1,15° a 1 ms.
+
+`python/discreto.py` sigue el procedimiento de `Softsensor1.m` de la Clase 11 (`[Ak,Bk] = c2d(A,B,dt)` y `x = Ak*x + Bk*u`):
+
+1. Linealiza el brazo en reposo en \(q_0\): \(D_0\,\delta\ddot q + c\,\delta\dot q + (K + \partial G/\partial q)\,\delta q = \delta\tau\).
+2. Lo discretiza con ZOH, que es exacto: \(A_k = e^{AT}\), \(B_k = \int_0^T e^{As}\,ds\,B\). Lo calcula con la matriz aumentada de Van Loan, igual que `c2d`.
+3. Arma el lazo cerrado de cada controlador linealizado. Opcionalmente agrega un paso de retardo del sensor, que en el PID se suma a su integral. Es estable si todos los polos cumplen \(|z| < 1\).
+
+| Controlador | max \(\lvert z\rvert\) a 1 ms | \(T\) límite (ms) | \(T\) límite con retardo (ms) |
+| --- | --- | --- | --- |
+| PD + G | 0,9968 | 27,6 | 18,2 |
+| Par calculado | 0,9683 | 78,1 | 36,8 |
+| Par calculado PID | 0,9749 | 16,1 | 6,7 |
+
+El límite es el menor entre home y A, con y sin la carga. En PD + G y en el par calculado sale del círculo un polo real por \(z = -1\): el modo rápido del amortiguamiento. En el PID sale un par complejo.
+
+Para comprobarlo sobre el robot completo, `control.simular_lazo` acepta un `periodo` de control múltiplo de `dt`. La ley se evalúa cada `periodo` y Runge–Kutta sigue avanzando cada 1 ms. Error máximo de la punta en la tarea con carga (mm):
+
+| T (ms) | 1 | 5 | 10 | 15 | 20 | 30 | 60 | 80 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PD + G | 64,4 | 64,7 | 64,9 | 65,2 | 65,4 | 65,9 | 73,9 | 100,4 |
+| Par calculado | 4,4 | 4,4 | 4,5 | 5,1 | 5,7 | 6,8 | 8,7 | 28,8 |
+| Par calculado PID | 1,0 | 1,0 | 1,1 | 1,2 | 27,1 | 58,3 | 105,5 | 178,7 |
+
+La simulación confirma el modelo discreto. El PID se rompe entre 15 y 20 ms; PD + G satura desde 40 ms y el par calculado se degrada cerca de 80 ms. A 1 kHz, el controlador más exigente tiene 16 veces de margen, o 6,7 veces con el retardo del sensor.
+
+```powershell
+python trabajo-final/python/fase4_discreto.py
+```
+
+Tarda unos 2 minutos. Escribe `python/resultados/discreto.json` y `python/figuras/f4_discreto_*.png`. La versión de MATLAB es `matlab/simular_fase4_discreto.m`: ver `MANUAL-MATLAB.md`, sección 10.
 
 ## Supuestos
 

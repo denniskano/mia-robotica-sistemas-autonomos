@@ -261,6 +261,40 @@ Tiempo saturado & 0 \% & 0 \% \\
 {\small El par calculado sigue la trayectoria porque compensa inercia y Coriolis. Las tablas de MATLAB y Python coinciden.}
 \end{frame}
 
+\begin{frame}{Lazo discreto y retenedor de orden cero}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{Retenedor de orden cero}
+\(G_h(s)=\dfrac{1-e^{-sT}}{s}\): mantiene el par durante \(T\).\\[0.3em]
+Equivale a un retardo de \(T/2\): 1,15° a 1 ms.
+\end{block}
+\begin{block}{Modelo discreto, como \texttt{c2d} (Clase 11)}
+\(x[k+1]=A_k x[k]+B_k u[k]\)\\[0.3em]
+\(A_k=e^{AT}\), \(B_k=\int_0^T e^{As}ds\,B\)\\[0.3em]
+Linealizado en reposo; estable si \(|z|<1\).
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+\(T\) límite (ms) & sin retardo & con retardo \\
+\midrule
+PD + G & 27,6 & 18,2 \\
+Par calculado & 78,1 & 36,8 \\
+PID & 16,1 & 6,7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.2em}
+\cifra{16 veces}{margen a 1 kHz del controlador más exigente, el PID}
+\end{column}
+\end{columns}
+\vspace{0.2em}
+{\small Simulación no lineal: el PID se rompe entre 15 y 20 ms, como predice el plano \(z\).}
+\end{frame}
+
 \begin{frame}{IA A: una red que siembra la cinemática inversa}
 \begin{columns}[T]
 \begin{column}{0.32\textwidth}

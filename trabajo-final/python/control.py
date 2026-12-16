@@ -135,10 +135,18 @@ def saturar(tau, tau_max=TAU_MAX):
     return np.clip(tau, -tau_max, tau_max)
 
 
-def simular_lazo(ley, tarea, p, dt=1e-3, tau_max=TAU_MAX, p_planta=None, x0=None):
+def simular_lazo(ley, tarea, p, dt=1e-3, tau_max=TAU_MAX, p_planta=None, x0=None, periodo=None):
     """Lazo digital: par de x_n y t_n, saturado y constante en el paso; RK4 de un paso.
 
-    ley(t, x) -> tau. La planta usa p_planta(t_n) durante todo el paso."""
+    ley(t, x) -> tau. La planta usa p_planta(t_n) durante todo el paso.
+    periodo: periodo de muestreo del controlador, multiplo de dt (por defecto dt). La ley
+    se evalua cada periodo y el retenedor mantiene el par mientras RK4 avanza con dt; asi se
+    estudia el muestreo sin cambiar la integracion. Un PID debe crearse con dt = periodo."""
+    m = 1
+    if periodo is not None:
+        m = int(round(periodo / dt))
+        if m < 1 or abs(m * dt - periodo) > 1e-9:
+            raise ValueError("periodo debe ser un multiplo entero de dt")
     if p_planta is None:
         p_carga = con_carga(p, tarea["masa_carga"])
         p_planta = lambda t: p_carga if tarea["t_agarre"] <= t < tarea["t_suelta"] else p
@@ -150,7 +158,7 @@ def simular_lazo(ley, tarea, p, dt=1e-3, tau_max=TAU_MAX, p_planta=None, x0=None
     tau = np.zeros((n_pasos + 1, 3))
     x[0] = x0
     for n in range(n_pasos + 1):
-        tau[n] = saturar(ley(t[n], x[n]), tau_max)
+        tau[n] = saturar(ley(t[n], x[n]), tau_max) if n % m == 0 else tau[n - 1]
         if n == n_pasos:
             break
         pp = p_planta(t[n])

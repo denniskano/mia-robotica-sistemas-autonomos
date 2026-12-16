@@ -320,3 +320,41 @@ Las dos redes neuronales (la inversa y la identificación de la dinámica) sólo
 Si la animación se ve a saltos en el navegador, es MATLAB Online dibujando. Usa `guardar = true` y muestra el video.
 
 La versión en Python (`python/demo.py`) muestra además el controlador con acción integral y la red, sobre la planta con desajuste y con ruido de sensores. Ya está renderizada en `trabajo-final/demo/pick_and_place.mp4`.
+
+## 10. La parte discreta y el retenedor
+
+`simular_fase4_discreto` hace con el brazo lo mismo que `Softsensor1.m` de la Clase 11: linealiza el modelo, lo discretiza con retenedor de orden cero (lo que hace `c2d`) y estudia el lazo cerrado en el plano z. Después barre el periodo de muestreo sobre la tarea no lineal. Solo usa MATLAB base: la discretización sale de `expm`. Si la cuenta tiene Control System Toolbox, además la compara con `c2d`.
+
+1. Tienen que estar en `final` los dieciocho `.m` de las secciones 3 y 8. La versión nueva de `simular_lazo.m` acepta un séptimo argumento, `periodo`; vuelve a subirla.
+2. Sube `simular_fase4_discreto.m`, que está en `trabajo-final/matlab/`.
+3. Ejecuta con registro:
+
+   ```matlab
+   diary salida_fase4.txt
+   simular_fase4_discreto
+   diary off
+   ```
+
+   Tarda uno o dos minutos: el barrido corre diez simulaciones de la tarea.
+4. Los números tienen que coincidir con `python/fase4_discreto.py` (`python/resultados/discreto.json`):
+
+   ```text
+   1. Modelo lineal en home: polos de la planta sola (1/s): [-505.5 -240.3 -56.32 -1.284 -1.281 -0.708]
+
+      Lazo cerrado a T = 1 ms (home, sin carga): radio espectral max |z|
+                           |z| max    |z| retardo       T lim (ms)  T lim ret. (ms)
+   PD + G                   0.9968         0.9968             27.6             18.2
+   Par calculado            0.9683         0.9768             78.1             36.8
+   Par calculado PID        0.9749         0.9786             16.1              6.7
+   ```
+
+   Con Control System Toolbox aparece además una línea `c2d de MATLAB contra Van Loan` con diferencias del orden de 1e-15. El barrido tiene que dar, en milímetros:
+
+   | T (ms) | 1 | 10 | 20 | 40 | 80 |
+   | --- | --- | --- | --- | --- | --- |
+   | PD + G | 64,4 | 64,9 | 65,4 | 67,7 | 100,4 |
+   | Par calculado | 4,4 | 4,5 | 5,7 | 7,6 | 28,8 |
+
+5. Las figuras quedan en `figuras/f4_01_plano_z.png` y `figuras/f4_02_radio_espectral.png`. Bájalas como en la sección 6.
+
+El PID de la fase 3 solo está en Python, así que el barrido no lineal de MATLAB cubre PD + G y par calculado. El análisis lineal sí incluye los tres.
