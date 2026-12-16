@@ -53,13 +53,9 @@ def excitacion(t, rng):
     return q, qd, qdd
 
 
-def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
-    """Muestras (q, qd, qdd, pinza) -> dtau de n_tray trayectorias multiseno.
-
-    La mitad de las trayectorias lleva la carga (pinza = 1). Al par medido se le suma
-    ruido gaussiano de desviacion 'ruido' N m."""
-    rng = np.random.default_rng(semilla)
-    pr = planta_real(p)
+def muestras_trayectorias(n_tray, p, pr, masa, rng):
+    """Muestras (q, qd, qdd, pinza) -> dtau sin ruido de n_tray trayectorias multiseno sobre la
+    planta pr (con la carga 'masa' cuando pinza = 1). La mitad lleva la carga."""
     prc = ct.con_carga(pr, masa)
     t = np.arange(0.0, DURACION, DT_MUESTREO)
     X, Y = [], []
@@ -72,7 +68,16 @@ def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
             tn = dn.par(q[:, k], qd[:, k], qdd[:, k], p)
             X.append(np.concatenate([q[:, k], qd[:, k], qdd[:, k], [pinza]]))
             Y.append(tr - tn)
-    X, Y = np.array(X), np.array(Y)
+    return np.array(X), np.array(Y)
+
+
+def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
+    """Muestras (q, qd, qdd, pinza) -> dtau de n_tray trayectorias multiseno.
+
+    La mitad de las trayectorias lleva la carga (pinza = 1). Al par medido se le suma
+    ruido gaussiano de desviacion 'ruido' N m."""
+    rng = np.random.default_rng(semilla)
+    X, Y = muestras_trayectorias(n_tray, p, planta_real(p), masa, rng)
     return X, Y + ruido * rng.standard_normal(Y.shape)
 
 

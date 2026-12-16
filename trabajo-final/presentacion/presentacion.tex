@@ -337,6 +337,12 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 {\small Con integral y red deseada, \(\omega_n=25\) da 0,05 mm con la mitad de sacudida en el par (0,068 contra 0,148 N$\cdot$m por paso). Se midió sólo sobre la planta real.}
 \end{frame}
 
+\begin{frame}{Red robusta: reentrenar con robots sorteados}
+\figuraa{f4_red_robusta_montecarlo.png}{CT: par calculado; PID: par calculado PID; MLP: red de la IA B; rob.: red robusta; des.: con la referencia.}{0.5}
+\vspace{0.2em}
+{\small 40 robots sorteados para entrenar; los 100 del Monte Carlo no se vieron. Éxito: 27 \% contra 24 \% sin integral, 100 \% en ambos con integral. Sobre el robot identificado la red robusta es peor (error máximo de 0,13 a 1,32 mm). Sus entradas no distinguen un robot de otro: aprende la corrección media. La robustez la sigue dando la integral.}
+\end{frame}
+
 \begin{frame}{Demostración en simulación}
 \begin{columns}[c]
 \begin{column}{0.48\textwidth}

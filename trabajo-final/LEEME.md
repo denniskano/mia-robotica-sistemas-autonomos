@@ -255,7 +255,7 @@ La red sobre **otro** robot (la planta nominal, sin ruido), error al soltar / er
 
 1. **Lo que limita la precisión es el modelo, no el sensor.** El ruido del encoder casi no mueve el error al soltar: la planta filtra. Lo que sí hace es sacudir el par que llega al motor, y esa sacudida crece con \(\omega_n\) y con \(K_d\).
 2. **La acción integral es la que da robustez.** Sin integral, ningún controlador pasa del 24 % de éxito; con integral, los dos llegan al 100 %. La red suma precisión (mediana de 0,74 a 0,27 mm al soltar, y de 8,9 a 1,7 mm de error máximo), pero sola no alcanza.
-3. **Una red identificada es de ese robot.** Aplicada a otro, el par calculado + red empeora mucho: 160 mm, contra 4,4 mm sin red. La integral limita el daño (12 mm), pero la red hay que volver a identificarla si el robot cambia (por ejemplo, al cambiar la rigidez).
+3. **Una red identificada es de ese robot.** Aplicada a otro, el par calculado + red empeora mucho: 160 mm, contra 4,4 mm sin red. La integral limita el daño (12 mm), pero la red hay que volver a identificarla si el robot cambia (por ejemplo, al cambiar la rigidez). La fase 4 probó reentrenarla con robots sorteados: no resolvió el problema.
 4. **\(\omega_n = 40\) rad/s se sostiene.** Con la red y la integral, \(\omega_n = 25\) da la misma precisión (0,05 mm) con la mitad de sacudida en el par (0,068 contra 0,148 N·m por paso). Esto se midió sólo sobre la planta real, no en el Monte Carlo; queda como ajuste posible si el motor lo pide.
 5. **Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.** Sobre la planta real, eso baja la sacudida del par de 0,118 a 0,067 N·m por paso. Con integral, la sacudida la domina \(K_d = 3\omega_n\).
 
@@ -278,6 +278,62 @@ python trabajo-final/python/demo.py
 ```
 
 El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tarda de 5 a 35 minutos, según los núcleos que tenga libres. El segundo renderiza el video y el GIF en unos minutos. Ambos necesitan `python/modelos/residuo.npz`, que genera `fase2_identificacion.py`.
+
+## Fase 4: red robusta
+
+La fase 3 dejó una limitación: la red de la IA B es del robot donde se entrenó. Aquí se reentrena con robots sorteados y se mide con el mismo Monte Carlo, para ver si sirve a robots que no vio.
+
+### Planteamiento
+
+- Mismo formato que la IA B: MLP 10-64-64-3, entradas \((q, \dot q, \ddot q, \text{pinza})\), salida \(\Delta\tau = \tau_\text{planta} - \tau_\text{nominal}\).
+- Datos: 40 robots sorteados con `robustez.planta_perturbada` (las mismas tolerancias de la fase 3: masas e inercias ±10 %, \(k\) y \(c\) ±20 %, Coulomb U[0,02; 0,08] N·m, carga U[0; 0,08] kg). Cada robot aporta 6 trayectorias multiseno de 10 s a 50 Hz, la mitad con su propia carga: 120 000 muestras, con ruido de 0,01 N·m.
+- Semillas: el robot de entrenamiento \(i\) sale de \((1000, i)\) y el de validación de \((2000, i)\) (8 robots). El Monte Carlo usa \((0, i)\), así que sus 100 robots no se vieron.
+- La red no sabe qué robot es: sus entradas no incluyen la rigidez ni la fricción. Sólo puede aprender la corrección media.
+- Dos controladores nuevos, con las mismas leyes de la fase 3: par calculado + red robusta (con la medición) y par calculado PID + red robusta deseada (con la referencia).
+
+### Resultados
+
+Monte Carlo de 100 robots, mismas semillas y mismo sensor que la fase 3 (`python/fase4_red_robusta.py`; las filas sin "robusta" se leen de `resultados/robustez.json`):
+
+| Controlador | Éxito | Error al soltar: mediana / p95 (mm) | Error máximo de la punta: mediana / p95 (mm) | Saturación máxima |
+| --- | --- | --- | --- | --- |
+| Par calculado + red (IA B) | 24 % | 10,6 / 24,1 | 17,5 / 60,6 | 25,1 % |
+| Par calculado + red robusta | 27 % | 10,3 / 26,6 | 21,3 / 50,5 | 10,4 % |
+| Par calculado PID + red deseada (IA B) | 100 % | 0,27 / 0,50 | 1,7 / 3,8 | 0 % |
+| Par calculado PID + red robusta deseada | 100 % | 0,31 / 0,51 | 1,9 / 5,2 | 0 % |
+
+Error al soltar / error máximo (mm) en casos fijos, sin ruido salvo donde se indica:
+
+| Caso | Par calculado + red (IA B) | Par calculado + red robusta | PID + red deseada (IA B) | PID + red robusta deseada |
+| --- | --- | --- | --- | --- |
+| Planta real, sin ruido | 0,61 / 1,70 | 2,28 / 8,72 | 0,06 / 0,13 | 0,15 / 1,32 |
+| Planta real, encoder de 12 bits | 0,44 / 2,14 | 0,83 / 8,98 | 0,05 / 0,21 | 0,20 / 1,48 |
+| Planta nominal | 41,70 / 159,84 | 59,10 / 125,85 | 0,97 / 11,84 | 0,54 / 9,88 |
+
+RMSE del residuo (N·m por articulación), sin ruido, en 10 robots de prueba:
+
+| Datos | Sin red | Red IA B | Red robusta |
+| --- | --- | --- | --- |
+| Robots sorteados nuevos | 0,59 / 0,39 / 0,67 | 0,18 / 0,12 / 0,14 | 0,20 / 0,13 / 0,17 |
+| Robot identificado | 0,57 / 0,43 / 0,60 | 0,008 / 0,005 / 0,007 | 0,058 / 0,080 / 0,084 |
+
+### Lectura
+
+1. **El resultado es neutro.** El éxito del Monte Carlo casi no cambia (27 % contra 24 % sin integral; 100 % contra 100 % con integral). Con integral, la red robusta es un poco peor que la de la IA B en mediana (0,31 contra 0,27 mm) y en p95 del error máximo (5,2 contra 3,8 mm).
+2. **Pierde en el robot identificado y gana poco en otro.** En la planta real el error máximo sube de 0,13 a 1,32 mm con integral. En la planta nominal baja un poco el error máximo (de 159,84 a 125,85 mm sin integral y de 11,84 a 9,88 mm con ella), pero sin integral el error sigue siendo de decenas de milímetros. La saturación máxima baja de 25,1 % a 10,4 %.
+3. **La red sólo aprende la media.** Con las entradas \((q, \dot q, \ddot q, \text{pinza})\) no hay forma de saber si el robot es más rígido o menos. Cada robot pide una corrección distinta para el mismo punto, y la red promedia. Para que fuera mejor, la entrada tendría que informar del robot (por ejemplo, la rigidez medida).
+4. **La robustez la sigue dando la integral.** Con integral, los dos controladores llegan al 100 %.
+5. **La validación sube desde la primera época.** Con sólo 40 robots, la red memoriza lo propio de cada uno: la pérdida de entrenamiento baja de 0,121 a 0,042 en 40 épocas y la de validación sube de 0,156 a 0,237 (MSE normalizado). El entrenamiento conserva los pesos de mejor validación, que son los de la época 0, así que el modelo guardado es una red apenas entrenada. Una prueba con más robots de entrenamiento queda abierta.
+
+Figuras: `python/figuras/f4_red_robusta_montecarlo.png` (éxito y error al soltar; CT = par calculado, PID = par calculado PID, MLP = red de la IA B, "rob." = red robusta, "des." = alimentada con la referencia) y `python/figuras/f4_red_robusta_residuo.png` (curvas de entrenamiento y RMSE del residuo).
+
+### Correr la fase 4
+
+```powershell
+python trabajo-final/python/fase4_red_robusta.py
+```
+
+Necesita `python/modelos/residuo.npz` y `python/resultados/robustez.json`. Genera el dataset (unos 40 s), entrena y corre 100 robots con dos controladores más los casos fijos: unos 20 minutos en una máquina con pocos núcleos. Escribe `python/modelos/residuo_robusto.npz`, `python/resultados/red_robusta.json` y las figuras `f4_*`.
 
 ## Supuestos
 

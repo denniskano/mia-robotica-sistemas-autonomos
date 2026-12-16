@@ -87,12 +87,12 @@ def _ley(controlador, tarea, p, g, modelo):
         return lambda t, x: ct.ley_pd_g(t, x, tarea, p, g)
     if controlador == "ct":
         return lambda t, x: ct.ley_par_calculado(t, x, tarea, p, g)
-    if controlador == "ct_mlp":
+    if controlador in ("ct_mlp", "ct_mlp_rob"):
         comp = idn.compensacion_red(modelo, tarea)
         return lambda t, x: ct.ley_par_calculado(t, x, tarea, p, g, compensacion=comp)
     if controlador == "ct_pid":
         return ct.ley_par_calculado_pid(tarea, p, g)
-    if controlador == "ct_pid_mlp":
+    if controlador in ("ct_pid_mlp", "ct_pid_mlp_rob"):
         return ct.ley_par_calculado_pid(tarea, p, g, compensacion=idn.compensacion_deseada(modelo, tarea))
     raise ValueError("controlador desconocido: %s" % controlador)
 
@@ -133,5 +133,66 @@ def corrida_mc(args):
     fila = {"i": i, "masa_carga": masa}
     for c in CONTROLADORES:
         fila[c] = evaluar_corrida(c, p, tarea, planta, masa, g, _red(),
+                                  np.random.default_rng([semilla, i, 1]))
+    return fila
+
+
+# ---- Red robusta: IA B reentrenada con robots sorteados ----
+RUTA_RED_ROBUSTA = os.path.join(AQUI, "modelos", "residuo_robusto.npz")
+SEMILLA_ENTRENAMIENTO = 1000  # robots de entrenamiento: (1000, i); el Monte Carlo usa (0, i)
+SEMILLA_VALIDACION = 2000
+CONTROLADORES_ROB = ("ct_mlp_rob", "ct_pid_mlp_rob")
+NOMBRES.update({"ct_mlp_rob": "Par calculado + MLP robusta",
+                "ct_pid_mlp_rob": "Par calculado PID + MLP robusta deseada"})
+
+
+def generar_dataset_robusto(n_robots, n_tray, p, semilla, ruido=0.01):
+    """Dataset de la IA B sobre n_robots robots sorteados con planta_perturbada.
+
+    El robot i sale de la semilla (semilla, i), con su propia carga; cada uno aporta n_tray
+    trayectorias multiseno (la mitad con carga). Mismo formato y ruido que
+    identificacion.generar_dataset."""
+    X, Y = [], []
+    for i in range(n_robots):
+        rng = np.random.default_rng([semilla, i])
+        pp, masa = planta_perturbada(p, rng)
+        Xi, Yi = idn.muestras_trayectorias(n_tray, p, pp, masa, rng)
+        X.append(Xi)
+        Y.append(Yi)
+    X, Y = np.concatenate(X), np.concatenate(Y)
+    rng = np.random.default_rng([semilla, n_robots])
+    return X, Y + ruido * rng.standard_normal(Y.shape)
+
+
+def entrenar_residuo_robusto(p, n_robots=40, n_tray=6, n_val=8, epocas=300, semilla=0,
+                             lote=128, tasa=2e-3):
+    """Entrena la red 10-64-64-3 sobre robots sorteados. Devuelve (modelo, historia)."""
+    X, Y = generar_dataset_robusto(n_robots, n_tray, p, SEMILLA_ENTRENAMIENTO)
+    Xv, Yv = generar_dataset_robusto(n_val, n_tray, p, SEMILLA_VALIDACION)
+    modelo = MLP([10, 64, 64, 3], semilla=semilla)
+    historia = modelo.entrenar(X, Y, Xv, Yv, epocas=epocas, lote=lote, tasa=tasa, semilla=semilla)
+    return modelo, historia
+
+
+_RED_ROBUSTA = {}
+
+
+def _red_robusta():
+    if "m" not in _RED_ROBUSTA:
+        _RED_ROBUSTA["m"] = MLP.cargar(RUTA_RED_ROBUSTA)
+    return _RED_ROBUSTA["m"]
+
+
+def corrida_mc_robusta(args):
+    """Como corrida_mc, con la red robusta y sus dos controladores. Mismas semillas de planta
+    y de sensor, asi que la comparacion con los controladores viejos sigue pareada."""
+    i, semilla, wn = args
+    p = dn.parametros()
+    tarea = ct.tarea_pick_and_place(p)
+    g = ct.ganancias(p, tarea, wn=wn)
+    planta, masa = planta_perturbada(p, np.random.default_rng([semilla, i]))
+    fila = {"i": i, "masa_carga": masa}
+    for c in CONTROLADORES_ROB:
+        fila[c] = evaluar_corrida(c, p, tarea, planta, masa, g, _red_robusta(),
                                   np.random.default_rng([semilla, i, 1]))
     return fila

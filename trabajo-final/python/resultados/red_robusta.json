@@ -1,0 +1,305 @@
+{
+  "n": 100,
+  "semilla": 0,
+  "wn": 40.0,
+  "entrenamiento": {
+    "robots": 40,
+    "trayectorias_por_robot": 6,
+    "robots_validacion": 8,
+    "epocas": 40,
+    "semilla_robots": 1000,
+    "semilla_validacion": 2000,
+    "muestras": 120000,
+    "mejor_perdida_validacion": 0.15641997429728557,
+    "mejor_epoca": 0,
+    "historia": {
+      "perdida_entrenamiento": [
+        0.12128258229255105,
+        0.10930849883826535,
+        0.10127084045863259,
+        0.09182145064563459,
+        0.08445866422313235,
+        0.08123658897218601,
+        0.07587810569809832,
+        0.07209991039781923,
+        0.06798376564563637,
+        0.06741054224017184,
+        0.06437899737865588,
+        0.060711665341647264,
+        0.05906064243875255,
+        0.05787567314666299,
+        0.05599421726029049,
+        0.055964945607834146,
+        0.054602307339415186,
+        0.053392041503559966,
+        0.05181679927185867,
+        0.05178950638380112,
+        0.05024888372010992,
+        0.04986453553095131,
+        0.04786815547209854,
+        0.04844405148776833,
+        0.047942181574683856,
+        0.047612476728186276,
+        0.04622489850465432,
+        0.046616451942430547,
+        0.046491832814128976,
+        0.04557835745427022,
+        0.04579659152868919,
+        0.04459600457253439,
+        0.04622903164795426,
+        0.043411548674446146,
+        0.043570114650457535,
+        0.04395340173922489,
+        0.04431605089662433,
+        0.04306678078710915,
+        0.042264992985135856,
+        0.042404501294984895
+      ],
+      "perdida_validacion": [
+        0.15641997429728557,
+        0.16204496113321035,
+        0.17825835677513815,
+        0.17933409374399173,
+        0.18391641979106266,
+        0.19513270027386542,
+        0.19819711698158315,
+        0.21006072026533582,
+        0.2085951143478742,
+        0.21378669358707678,
+        0.2170978841752946,
+        0.21304061879528122,
+        0.2150714758426333,
+        0.21455617798841295,
+        0.22117013779985847,
+        0.21922937515771068,
+        0.21903002468315838,
+        0.22246756534068274,
+        0.2120379136856325,
+        0.22114689430340195,
+        0.22408011205198106,
+        0.23341738136104595,
+        0.22385428178021086,
+        0.23384260699121467,
+        0.23643483442857885,
+        0.23536958581811232,
+        0.23420603746614446,
+        0.24225368408459155,
+        0.23729242889159186,
+        0.23850019114639534,
+        0.23529333589606838,
+        0.24005752076563872,
+        0.23450354772331042,
+        0.23666602074418475,
+        0.23806473351009289,
+        0.23846682366980398,
+        0.23977253107935328,
+        0.2359923736068066,
+        0.238554773171124,
+        0.23669939411610735
+      ]
+    },
+    "segundos": 146.99283599853516
+  },
+  "rmse_residuo": {
+    "red_ia_b": {
+      "robots_nuevos_Nm": [
+        0.18235870916031255,
+        0.12197180125591847,
+        0.14242637704883618
+      ],
+      "robot_identificado_Nm": [
+        0.008132281964477737,
+        0.004875776600576108,
+        0.006981389058936852
+      ]
+    },
+    "red_robusta": {
+      "robots_nuevos_Nm": [
+        0.20447199948482456,
+        0.13183523011012593,
+        0.17400540306152376
+      ],
+      "robot_identificado_Nm": [
+        0.05781606630200717,
+        0.07977172672338272,
+        0.08365801720713181
+      ]
+    },
+    "sin_red_robots_nuevos_Nm": [
+      0.5914132789669517,
+      0.3864951116372901,
+      0.671856425595998
+    ],
+    "sin_red_robot_identificado_Nm": [
+      0.566436917870018,
+      0.43480453675656716,
+      0.5981511901355219
+    ]
+  },
+  "montecarlo": {
+    "ct": {
+      "exito_pct": 0.0,
+      "suelta_mediana_mm": 41.61541600119366,
+      "suelta_p95_mm": 62.89803981031976,
+      "max_punta_mediana_mm": 57.329896989799565,
+      "max_punta_p95_mm": 76.64986636700868,
+      "variacion_par_mediana_Nm": 0.0651602777372225,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid": {
+      "exito_pct": 100.0,
+      "suelta_mediana_mm": 0.7355698077291313,
+      "suelta_p95_mm": 1.2993692489163278,
+      "max_punta_mediana_mm": 8.91563179271909,
+      "max_punta_p95_mm": 14.179046592019525,
+      "variacion_par_mediana_Nm": 0.15073985269275852,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_mlp": {
+      "exito_pct": 24.0,
+      "suelta_mediana_mm": 10.546501215976402,
+      "suelta_p95_mm": 24.082425716347494,
+      "max_punta_mediana_mm": 17.46876179451953,
+      "max_punta_p95_mm": 60.5644889499826,
+      "variacion_par_mediana_Nm": 0.11584984580595625,
+      "saturacion_max_pct": 25.12645571109281,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid_mlp": {
+      "exito_pct": 100.0,
+      "suelta_mediana_mm": 0.2711434015197161,
+      "suelta_p95_mm": 0.5026015095761442,
+      "max_punta_mediana_mm": 1.742561204577258,
+      "max_punta_p95_mm": 3.773217796150969,
+      "variacion_par_mediana_Nm": 0.15091145241313186,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_mlp_rob": {
+      "exito_pct": 27.0,
+      "suelta_mediana_mm": 10.278918432142358,
+      "suelta_p95_mm": 26.637629497289222,
+      "max_punta_mediana_mm": 21.30043171709667,
+      "max_punta_p95_mm": 50.52391937704794,
+      "variacion_par_mediana_Nm": 0.10425271539797686,
+      "saturacion_max_pct": 10.434066580402305,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid_mlp_rob": {
+      "exito_pct": 100.0,
+      "suelta_mediana_mm": 0.30723095051829896,
+      "suelta_p95_mm": 0.5145907395180671,
+      "max_punta_mediana_mm": 1.8914763681739162,
+      "max_punta_p95_mm": 5.152364441884552,
+      "variacion_par_mediana_Nm": 0.15089552306198828,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    }
+  },
+  "casos_fijos": {
+    "planta real, sin ruido": {
+      "Par calculado + MLP": {
+        "error_suelta_mm": 0.6109540710322136,
+        "max_punta_mm": 1.7000750635461346,
+        "variacion_par": 0.0016288686555109367,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP deseada": {
+        "error_suelta_mm": 0.05578985192344292,
+        "max_punta_mm": 0.13066119858937017,
+        "variacion_par": 0.0016310917940382612,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado + MLP robusta": {
+        "error_suelta_mm": 2.276287747484606,
+        "max_punta_mm": 8.72073999529005,
+        "variacion_par": 0.0016341714097437075,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP robusta deseada": {
+        "error_suelta_mm": 0.15147549416438705,
+        "max_punta_mm": 1.3206831560944396,
+        "variacion_par": 0.00163190335926735,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "planta real, encoder 12 bits": {
+      "Par calculado + MLP": {
+        "error_suelta_mm": 0.43804220966357243,
+        "max_punta_mm": 2.1425797274921523,
+        "variacion_par": 0.11971324198653079,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP deseada": {
+        "error_suelta_mm": 0.047355569036398454,
+        "max_punta_mm": 0.2121638352451347,
+        "variacion_par": 0.1482820681281011,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado + MLP robusta": {
+        "error_suelta_mm": 0.828334328020093,
+        "max_punta_mm": 8.982903528075996,
+        "variacion_par": 0.10586368165793428,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP robusta deseada": {
+        "error_suelta_mm": 0.2003355558976267,
+        "max_punta_mm": 1.483539269165005,
+        "variacion_par": 0.14825809474630972,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "planta nominal, sin ruido": {
+      "Par calculado + MLP": {
+        "error_suelta_mm": 41.70473124809108,
+        "max_punta_mm": 159.83940411205438,
+        "variacion_par": 0.03649608836361965,
+        "frac_saturacion": 0.7934360663451359,
+        "exito": false,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP deseada": {
+        "error_suelta_mm": 0.9654036862336307,
+        "max_punta_mm": 11.837779423922674,
+        "variacion_par": 0.0015466654647424657,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "Par calculado + MLP robusta": {
+        "error_suelta_mm": 59.10314670555993,
+        "max_punta_mm": 125.8464665362406,
+        "variacion_par": 0.0513865126670919,
+        "frac_saturacion": 0.681213974826491,
+        "exito": false,
+        "obstaculo": false
+      },
+      "Par calculado PID + MLP robusta deseada": {
+        "error_suelta_mm": 0.5418147466841514,
+        "max_punta_mm": 9.880083141905205,
+        "variacion_par": 0.001387085364857833,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    }
+  }
+}

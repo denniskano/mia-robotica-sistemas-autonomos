@@ -467,6 +467,53 @@ Par calculado & Par calculado + red & Par calculado PID & PID + red deseada \\
 \item \textbf{Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.} Sobre la planta real, la sacudida del par baja de 0,118 a 0,067~N\,m por paso. Con integral, la sacudida la domina \(K_d=3\omega_n\).
 \end{enumerate}
 
+\subsubsection{Red robusta: reentrenar con robots sorteados}
+
+La limitación más clara de la IA B es que sirve al robot donde se entrenó. Probamos reentrenarla con robots sorteados y medirla con el mismo Monte Carlo. La red conserva el formato (10-64-64-3, entradas \((q,\dot q,\ddot q,\text{pinza})\), salida \(\Delta\tau\)). Los datos salen de 40 robots con las tolerancias de la sección anterior, semillas \((1000,i)\), con 6 trayectorias de 10~s cada uno (la mitad con la carga propia del robot): 120\,000 muestras. La validación usa 8 robots más, con semillas \((2000,i)\). Los 100 robots del Monte Carlo usan semillas \((0,i)\), por lo que la red no los vio. Sus entradas no dicen cuál es el robot: solo puede aprender la corrección media.
+
+\begin{table}[ht]
+\centering
+\caption{Monte Carlo de 100 robots con la red de la IA B y con la red robusta (``rob.''). Errores en mm.}
+\label{tab:robusta}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controlador & Éxito & Al soltar: med.\ / p95 & Máx.\ de la punta: med.\ / p95 & Satur.\ máx. \\
+\midrule
+Par calculado + red (IA B) & 24\,\% & 10,6 / 24,1 & 17,5 / 60,6 & 25,1\,\% \\
+Par calculado + red rob. & 27\,\% & 10,3 / 26,6 & 21,3 / 50,5 & 10,4\,\% \\
+PID + red deseada (IA B) & 100\,\% & 0,27 / 0,50 & 1,7 / 3,8 & 0\,\% \\
+PID + red rob. deseada & 100\,\% & 0,31 / 0,51 & 1,9 / 5,2 & 0\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Casos fijos con la red de la IA B y la robusta (error al soltar / error máximo, mm).}
+\label{tab:robusta-fijos}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Caso & CT + red & CT + red rob. & PID + red des. & PID + red rob. des. \\
+\midrule
+Planta real, sin ruido & 0,61 / 1,70 & 2,28 / 8,72 & 0,06 / 0,13 & 0,15 / 1,32 \\
+Planta real, encoder 12 bits & 0,44 / 2,14 & 0,83 / 8,98 & 0,05 / 0,21 & 0,20 / 1,48 \\
+Planta nominal & 41,70 / 159,84 & 59,10 / 125,85 & 0,97 / 11,84 & 0,54 / 9,88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f4_red_robusta_montecarlo}{0.95}{Monte Carlo de 100 robots. CT: par calculado; PID: par calculado PID; MLP: red de la IA B; ``rob.'': red robusta; ``des.'': red alimentada con la referencia.}{fig:robusta}
+
+El resultado es neutro. El éxito casi no cambia: 27\,\% contra 24\,\% sin integral, y 100\,\% en ambos con integral. Con integral, la red robusta es algo peor que la de la IA B (mediana de 0,31 contra 0,27~mm; p95 del error máximo de 5,2 contra 3,8~mm), y sobre el robot identificado pierde precisión: el error máximo pasa de 0,13 a 1,32~mm. En la planta nominal el error máximo baja un poco (de 159,84 a 125,85~mm sin integral y de 11,84 a 9,88~mm con ella), y la saturación máxima baja de 25,1 a 10,4\,\%. Pero sin integral el error sigue siendo de decenas de milímetros.
+
+La razón es que una red cuyas entradas no distinguen un robot de otro solo aprende la corrección media, y cada robot pide una distinta para el mismo punto. La robustez la sigue dando la acción integral. Para que la red ayudara más, su entrada tendría que informar del robot, por ejemplo con la rigidez medida.
+
+Además, con 40 robots la red memoriza lo propio de cada uno. La pérdida de entrenamiento baja de 0,121 a 0,042 en 40 épocas y la de validación sube de 0,156 a 0,237 (figura~\ref{fig:robusta-res}). El entrenamiento conserva los pesos de mejor validación, que son los de la primera época. Esto se midió con 40 robots; no probamos con más.
+
+\fig{f4_red_robusta_residuo}{0.95}{Curvas de entrenamiento de la red robusta y RMSE del residuo en robots nuevos y en el robot identificado.}{fig:robusta-res}
+
 \subsection{Demostración en simulación}
 
 El script \texttt{python/demo.py} anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID con red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video, con PD + G la pieza cae a 21,9~mm de B (la punta suelta con 24,6~mm de error) y con el PID y la red cae sobre B (0,06~mm). Los archivos son \texttt{trabajo-final/demo/pick\_and\_place.mp4} y \texttt{pick\_and\_place.gif}. La figura~\ref{fig:demo} es un cuadro del video.
@@ -505,7 +552,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item El modelo es rígido, con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del artículo.
 \item El artículo no permite verificar el modelo dinámico contra datos medidos, y sus dos centros de masa son inconsistentes entre sí.
 \item La red falla fuera de su región de entrenamiento.
-\item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez.
+\item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez. Reentrenarla con 40 robots sorteados dio un resultado neutro: sirve igual que la original en el Monte Carlo y peor sobre el robot identificado, porque sus entradas no distinguen un robot de otro.
 \item El sensor ofrece un compromiso: más ganancia da más precisión, pero también más sacudida del par. La observación de \(\omega_n=25\)~rad/s se midió solo sobre la planta real.
 \item Las tolerancias del Monte Carlo, el encoder de 12 bits, el límite de 5~N\,m y la planta real de la IA B son supuestos nuestros, no datos del artículo. Todo es simulación.
 \end{itemize}
@@ -515,7 +562,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \begin{enumerate}
 \item Medir los centros de masa del banco, o pedirlos a los autores, antes de volver a usar el modelo dinámico del artículo.
 \item Publicar las curvas medidas del ensayo dinámico. Sin ellas, la verificación solo puede hacerse contra los errores promedio.
-\item Reidentificar la red cuando cambie la rigidez, que es la variable de diseño de este robot. Una opción es reentrenar con rigideces sorteadas, para que la red pueda leerla de la entrada.
+\item Reidentificar la red cuando cambie la rigidez, que es la variable de diseño de este robot. Reentrenar con robots sorteados, sin darle la rigidez como entrada, no bastó (cuadro~\ref{tab:robusta}); la opción que queda es que la red reciba la rigidez medida.
 \item Ampliar la región de entrenamiento más allá del borde de \(q_2\), o limitar la compensación cerca de ese borde.
 \item Probar \(\omega_n=25\)~rad/s en el Monte Carlo antes de decidir un cambio, porque reduce la sacudida del par a la mitad.
 \item Pasar de la simulación al banco con las ganancias y el límite de par que permitan los motores reales.
@@ -571,6 +618,7 @@ Desde la raíz del repositorio:
 \item IA A: \texttt{python trabajo-final/python/fase2\_ik\_red.py}.
 \item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
+\item Red robusta: \texttt{python trabajo-final/python/fase4\_red\_robusta.py} (unos 20 minutos).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
 \end{itemize}
 En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
