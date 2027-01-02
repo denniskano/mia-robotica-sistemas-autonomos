@@ -161,5 +161,19 @@ class TestEstacionar(unittest.TestCase):
         self.assertLessEqual(np.max(np.abs(r["v"])), es.V_MAX + 1e-12)
 
 
+class TestLimitesDeLaTabla(unittest.TestCase):
+    def test_volante_en_los_limites_que_cita_el_informe(self):
+        x = [0, 25, 50, 75, 100]
+        esperado = {-90: [9.8, -9.8, -50, -50, -50], 0: [9.8, -9.8, -50, -50, -50], 90: [50, 50, 0, -50, -50],
+                    180: [50, 50, 50, 9.8, -9.8], 270: [50, 50, 50, 9.7, -9.7]}
+        for phi, delta in esperado.items():
+            np.testing.assert_allclose(tc.inferir(x, [phi] * 5, tc.TABLA), delta, atol=0.051)
+
+    def test_siempre_hay_una_regla_activa(self):
+        x, phi = np.meshgrid(np.linspace(0, 100, 101), np.linspace(-90, 270, 361))
+        fuerza = np.minimum(tc.pertenencias_x(x.ravel()).max(axis=0), tc.pertenencias_phi(phi.ravel()).max(axis=0))
+        self.assertGreater(fuerza.min(), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

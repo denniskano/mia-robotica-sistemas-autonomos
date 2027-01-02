@@ -17,6 +17,7 @@ import numpy as np
 import control as ct
 import dinamica as dn
 import fase4_caras as f4
+import activar_robot
 import reconocimiento as rc
 
 
@@ -182,8 +183,19 @@ class TestActivacion(unittest.TestCase):
         home = self.TAREA["puntos"][0]
         self.assertEqual(len(res["t"]), int(round(self.TAREA["tf"] / 1e-3)) + 1)
         np.testing.assert_array_equal(res["q"], np.tile(home, (len(res["t"]), 1)))
-        np.testing.assert_array_equal(res["tau"], 0.0)
+        # El par es el que sostiene al brazo quieto: la aceleracion da cero.
+        qpp = dn.aceleracion(home, np.zeros(3), res["tau"][0], self.P)
+        np.testing.assert_allclose(qpp, 0.0, atol=1e-9)
+        np.testing.assert_array_equal(res["tau"], np.tile(res["tau"][0], (len(res["t"]), 1)))
         self.assertEqual(tarea["t_agarre"], np.inf)      # la pieza se queda en A
+
+    def test_la_senal_para_simulink_es_1_o_0_y_no_lleva_el_nombre(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = os.path.join(d, "activacion.txt")
+            for integrante, esperado in (("ana", "1"), (None, "0")):
+                activar_robot.escribir_activacion(integrante, ruta)
+                with open(ruta) as f:
+                    self.assertEqual(f.read().strip(), esperado)
 
     def test_si_reconoce_a_un_integrante_el_robot_hace_la_tarea(self):
         res, tarea = rc.respuesta_robot(1, self.TAREA, self.P)

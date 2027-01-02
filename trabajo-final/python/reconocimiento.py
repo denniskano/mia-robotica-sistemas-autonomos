@@ -141,14 +141,15 @@ def respuesta_robot(reconocido, tarea, p, dt=1e-3):
     """(resultado de simulacion, tarea) segun la decision de la red.
 
     Integrante reconocido: par calculado PID sobre la tarea con la carga. Rechazo: el
-    robot se queda en home sin par y la pieza no se mueve de A."""
+    robot se queda en home, con el par que lo sostiene, y la pieza no se mueve de A."""
     if reconocido is None:
         n = int(round(tarea["tf"] / dt)) + 1
         t = np.arange(n) * dt
         home = np.tile(tarea["puntos"][0], (n, 1))
+        sosten = dn.gravedad(home[0], p) + p["k"] * home[0]
         quieta = dict(tarea, t_agarre=np.inf, t_suelta=np.inf, cargas=[])
         return {"t": t, "q": home, "qd": np.zeros((n, 3)), "q_ref": home.copy(),
-                "tau": np.zeros((n, 3))}, quieta
+                "tau": np.tile(sosten, (n, 1))}, quieta
     g = ct.ganancias(p, tarea)
     ley = ct.ley_par_calculado_pid(tarea, p, g, dt=dt)
     return ct.simular_lazo(ley, tarea, p, dt=dt), tarea

@@ -17,6 +17,8 @@
     \draw[->] (tra.east |- p\i) -- node[above] {$q_{d\i}$} (p\i);
     \draw[->] (p\i) -- node[above] {$u_\i$} (par.west |- p\i);
   }
+  \node[salida] (cara) at (0,3.2) {Cara reconocida\\(1 o 0)};
+  \draw[->] (cara) -- (tra);
   \draw[->] (par) -- node[above] {$\tau$} (sat);
   \draw[->] (sat) -- (rob);
   \draw[->] (rob) -- node[right] {$q$} (dh);

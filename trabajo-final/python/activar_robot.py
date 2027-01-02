@@ -7,7 +7,8 @@ Correr desde la raiz del repositorio (antes, fase4_caras.py tiene que haber entr
 2. La red de Neuronreconocecaras.m elige al integrante de salida mayor.
 3. Si esa salida alcanza el umbral, el robot hace el recorrido A -> B -> C con el par
    calculado PID. Si no la alcanza, o si no hay una cara de frente, el robot no se mueve.
-Guarda la animacion en SALIDA (por defecto CARPETA_FOTOS/activacion_<foto>.gif).
+Guarda la animacion en SALIDA (por defecto CARPETA_FOTOS/activacion_<foto>.gif) y la senal
+para Simulink en matlab/activacion.txt: 1 si reconocio a un integrante, 0 si no.
 """
 
 import os
@@ -19,7 +20,9 @@ import caras
 import demo
 import reconocimiento as rc
 from caras_pasos import cargar
-from fase4_caras import FOTOS
+from fase4_caras import AQUI, FOTOS
+
+ACTIVACION = os.path.join(os.path.dirname(AQUI), "matlab", "activacion.txt")
 
 
 def decidir(foto, red, umbral):
@@ -34,6 +37,12 @@ def decidir(foto, red, umbral):
     return red.nombres[k], y, "salida %.2f >= umbral %.2f" % (y[k], umbral)
 
 
+def escribir_activacion(integrante, ruta=ACTIVACION):
+    """Senal que lee matlab/simular_fase4_simulink.m: 1 mueve el robot, 0 lo deja en home."""
+    with open(ruta, "w") as f:
+        f.write("%d\n" % (integrante is not None))
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
@@ -46,6 +55,8 @@ def main():
     integrante, y, motivo = decidir(cargar(ruta_foto), red, umbral)
     if y is not None:
         print("Salidas de la red:", ", ".join("%s %.2f" % (n, v) for n, v in zip(red.nombres, y)))
+    escribir_activacion(integrante)
+    print("Senal para Simulink: %d (%s)" % (integrante is not None, ACTIVACION))
     p, tarea = rc.parametros_robot()
     k = None if integrante is None else red.nombres.index(integrante)
     res, tarea_vista = rc.respuesta_robot(k, tarea, p)

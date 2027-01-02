@@ -226,6 +226,18 @@ El límite: una red identificada es de su robot y hay que reentrenarla si el rob
 
 Cualquiera del grupo.
 
+**¿Dónde está la red convolucional?** No usamos una; lo consultamos y el método de la clase es suficiente. Usamos el método de la clase de visión: la foto se lleva a 20 por 20 en blanco y negro y la clasifica un perceptrón multicapa. Promediar bloques de la imagen es una convolución con un filtro fijo; una red convolucional aprendería esos filtros. Con pocas fotos por persona preferimos fijarlos. Es la mejora natural, y así está dicho en el informe.
+
+**¿Cuáles son las ganancias de A a B y de B a C?** Las mismas: Kp 4800, Kd 120 y Ki 64000. Lo que cambia es la ganancia que ve cada motor, porque se multiplica por la inercia. En newton metro por radián, Kp vale 25,8, 107,2 y 14,5 en A; 90,2, 104,8 y 14,5 en B; y 80,6, 98,1 y 14,5 en C.
+
+**Si es control de posición, ¿por qué hay una trayectoria?** El robot se detiene en cada punto. Entre puntos movemos la referencia de a poco. Con el salto directo de A a B los motores saturan el 40 por ciento del tiempo y el hombro se pasa 31 grados: la punta golpea la mesa.
+
+**¿Por qué después de B parece que vuelve a A?** No vuelve. Levanta la pieza 16 centímetros justo encima de B, la traslada por arriba y baja en C. Si fuera directo, la punta iría todo el camino a 6 centímetros de altura, casi rozando la mesa. A esa altura todavía está a 22,6 centímetros de A. Los puntos de trabajo son solo A, B y C, y el título del visor dice en qué tramo va.
+
+**¿Cómo entra la cara a Simulink?** Python escribe un 1 si reconoce a un integrante y un 0 si no. El modelo lee ese valor en el bloque Cara reconocida. Con 0, el robot se queda en home.
+
+**¿Qué da la tabla en los límites?** Con x en 50 y el ángulo en 90, cero: volante recto. Con x en 0 y 90 grados, 50 a un lado; con x en 100, 50 al otro. En menos 90 grados con x en 0 da 9,8, y en 270 con x en 100, menos 9,7. Más allá del último pico de x la pertenencia queda en 1, así que siempre hay una regla activa.
+
 **¿Qué pasa si se para alguien que no es del grupo?** La red se entrena también con caras ajenas, con todas las salidas en cero, y si la salida mayor no llega a 0,84 el robot no se mueve. Con cada integrante haciendo de desconocido, rechaza 25 de 26 fotos. No es infalible: la única persona ajena que probamos pasó cuando la red no había visto sus fotos. Se mejora con más caras ajenas.
 
 **¿Por qué rechaza a veces a un integrante?** Por el umbral. En fotos que no vio, la red elige bien las 26, pero solo 20 superan 0,84. Bajarlo aceptaría a más integrantes y también a más desconocidos. Ayuda tener fotos con la luz del lugar.

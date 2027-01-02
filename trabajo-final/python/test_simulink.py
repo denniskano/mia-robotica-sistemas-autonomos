@@ -33,7 +33,7 @@ def punta_dh(q):
     return (dh(q[0], P["l1"], 0, 1) @ dh(q[1], 0, P["l2"], 0) @ dh(q[2], 0, P["l3"], 0))[:3, 3]
 
 
-def simular_diagrama(tarea):
+def simular_diagrama(tarea, activar=1):
     """Un PID por articulacion, par calculado, limite, retenedor y dos integradores con ode4."""
     cargada = ct.con_carga(P, tarea["masa_carga"])
     x = np.r_[tarea["puntos"][0], np.zeros(3)]
@@ -42,12 +42,14 @@ def simular_diagrama(tarea):
     for n in range(round(tarea["tf"] / T)):
         q, v = x[:3], x[3:]
         q_ref, v_ref, a_ref = ct.referencia(n * T, tarea)
+        if not activar:   # cara no reconocida: la referencia es home
+            q_ref, v_ref, a_ref = tarea["puntos"][0], np.zeros(3), np.zeros(3)
         e, ep = q_ref - q, v_ref - v
         u = np.array([KP * e[i] + KI * integral[i] + KD * ep[i] for i in range(3)])
         integral = integral + T * e
         tau = dn.masa(q, P) @ (a_ref + u) + dn.coriolis(q, v, P) @ v + dn.gravedad(q, P) + P["k"] * q + P["c"] * v
         tau = np.clip(tau, -5.0, 5.0)
-        planta = cargada if any(a <= n * T < b for a, b in tarea["cargas"]) else P
+        planta = cargada if activar and any(a <= n * T < b for a, b in tarea["cargas"]) else P
 
         def f(z):
             par = tau - dn.coriolis(z[:3], z[3:], planta) @ z[3:] - dn.gravedad(z[:3], planta)
@@ -73,6 +75,10 @@ class TestDiagramaSimulink(unittest.TestCase):
         ganancias = ct.ganancias(P, TAREA)
         res = ct.simular_lazo(ct.ley_par_calculado_pid(corta, P, ganancias), corta, P)
         np.testing.assert_allclose(simular_diagrama(corta), res["q"], atol=1e-12)
+
+    def test_sin_activacion_el_robot_se_sostiene_en_home(self):
+        q = simular_diagrama(dict(TAREA, tf=1.0), activar=0)
+        np.testing.assert_allclose(q, np.tile(TAREA["puntos"][0], (len(q), 1)), atol=1e-12)
 
     def test_ganancias_equivalentes_en_par_en_home(self):
         # Los valores que imprime el script y cita el informe.

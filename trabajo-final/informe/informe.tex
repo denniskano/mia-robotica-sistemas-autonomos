@@ -617,6 +617,8 @@ Por indicación del docente, en este recorrido A es home, \((0{,}24;\,0;\,0{,}33
 
 La red no tiene una salida para «persona ajena». Por eso la entrenamos también con caras de fuera del grupo, con objetivo cero en todas las salidas. La probamos solo con fotos que no vio: para un integrante, se saca una foto y se entrena con el resto; para un desconocido, se entrena sin ninguna foto de esa persona. En la segunda prueba, cada integrante hace también de desconocido (cuadro~\ref{tab:caras}).
 
+\paragraph{Relación con las redes convolucionales.} El temario menciona las redes convolucionales. Aquí se usa el método de la clase de visión y del código del curso, que el docente consideró suficiente: un perceptrón multicapa con una etapa previa de tratamiento de la imagen. Esa etapa cumple un papel parecido. Promediar bloques de \(20\times20\) píxeles es una convolución con un filtro constante y paso 20, seguida de un umbral. La diferencia es que en una red convolucional los filtros se aprenden, y aquí son fijos. Los fijamos porque hay pocas fotos por persona. Una red convolucional toleraría mejor los cambios de posición y de luz, y es la mejora natural de esta parte.
+
 \begin{table}[ht]
 \centering
 \caption{Reconocimiento con fotos que la red no vio: 26 fotos de frente de cinco integrantes y 2 de una persona ajena. Umbral de 0,84.}
@@ -688,7 +690,7 @@ La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no
 
 Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
 
-\esquema{simulink}{1}{Diagrama del modelo de Simulink. En azul, el control digital; en naranja, el robot; en verde, la cinemática directa y el visor.}{fig:simulink}
+\esquema{simulink}{1}{Diagrama del modelo de Simulink. En azul, el control digital; en naranja, el robot; en verde, la señal de la cara, la cinemática directa y el visor.}{fig:simulink}
 
 \paragraph{Un PID por articulación.} Cada articulación tiene su propio PID, que solo mira su error \(e_i=q_{d,i}-q_i\):
 \begin{equation}
@@ -702,7 +704,27 @@ El modelo dinámico convierte esas tres señales en pares, y eso vuelve no linea
 \end{equation}
 
 \paragraph{Ganancias a partir del modelo.} Si el modelo es exacto, al reemplazar la ecuación~\eqref{eq:pidnolineal} en la dinámica del robot se cancelan \(C\), \(G\), el resorte y el amortiguador. En cada articulación queda, sin acoplamiento con las otras,
-\[ \frac{d^3e_i}{dt^3}+K_d\,\ddot e_i+K_p\,\dot e_i+K_i\,e_i=0 . \] Pedimos los tres polos en \(-\omega_n\), es decir \((s+\omega_n)^3=0\), para que no haya oscilación. Con \(\omega_n=40\)~rad/s resulta \(K_p=3\omega_n^2=4800\)~s\(^{-2}\), \(K_d=3\omega_n=120\)~s\(^{-1}\) y \(K_i=\omega_n^3=64000\)~s\(^{-3}\). La ganancia que ve cada motor es \(D_{ii}(q)K_p\) y cambia con la postura: en home vale 25,83, 107,17 y 14,54~N\,m/rad. Un PID de ganancias fijas tendría que elegir una sola postura.
+\[ \frac{d^3e_i}{dt^3}+K_d\,\ddot e_i+K_p\,\dot e_i+K_i\,e_i=0 . \] Pedimos los tres polos en \(-\omega_n\), es decir \((s+\omega_n)^3=0\), para que no haya oscilación. Con \(\omega_n=40\)~rad/s resulta \(K_p=3\omega_n^2=4800\)~s\(^{-2}\), \(K_d=3\omega_n=120\)~s\(^{-1}\) y \(K_i=\omega_n^3=64000\)~s\(^{-3}\). Son las mismas de A a B y de B a C. Lo que cambia es la ganancia que ve cada motor, \(D_{ii}(q)K\), porque la inercia depende de la postura (cuadro~\ref{tab:ganancias}). Un PID de ganancias fijas tendría que elegir una sola postura.
+
+\begin{table}[ht]
+\centering
+\caption{Ganancias equivalentes en par en cada punto, \(D_{ii}(q)K\), para las articulaciones 1 / 2 / 3. El tramo de A a B recorre las dos primeras filas, y el de B a C, las dos últimas.}
+\label{tab:ganancias}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Punto & \(K_p\) (N\,m/rad) & \(K_d\) (N\,m\,s/rad) & \(K_i\) (N\,m/(rad\,s)) \\
+\midrule
+A = home & 25,8 / 107,2 / 14,5 & 0,65 / 2,68 / 0,36 & 344 / 1429 / 194 \\
+B & 90,2 / 104,8 / 14,5 & 2,25 / 2,62 / 0,36 & 1202 / 1397 / 194 \\
+C & 80,6 / 98,1 / 14,5 & 2,02 / 2,45 / 0,36 & 1075 / 1308 / 194 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Por qué se interpola la referencia.} El control es de posición: en A, B y C la referencia queda quieta y el robot se detiene en el punto. Entre puntos la llevamos con una quíntica. Si se le da de golpe la posición de B desde A, el control pide hasta 103~N\,m, los motores saturan el 40\,\% del tiempo y la articulación 2 se pasa \(31^\circ\), con la punta por debajo de la mesa. Con la quíntica el par no pasa de 3,14~N\,m.
+
+\paragraph{Activación por la cara.} El modelo recibe la señal del reconocimiento en el bloque \texttt{Cara reconocida}. \texttt{activar\_robot.py} escribe un 1 si reconoció a un integrante y un 0 si no, y el script de MATLAB lee ese archivo. Con 1, el robot hace el recorrido. Con 0, la referencia es home y el control sostiene el brazo ahí.
 
 \paragraph{Cinemática directa.} Otro bloque MATLAB Function multiplica las tres matrices de Denavit--Hartenberg del cuadro~\ref{tab:dh} y entrega la posición de la punta y del codo. Con ella se mide el error en B y en C, y un visor 3D dibuja el brazo durante la simulación.
 
@@ -754,6 +776,26 @@ Tabla & Llega al fondo & Bien estacionado & Error de \(x\) & Error de \(\varphi\
 \midrule
 De partida & 75,8\,\% & 4,6\,\% & 5,08 / 16,75 & \(21{,}3^\circ\) / \(53{,}0^\circ\) \\
 Diseñada & \textbf{100\,\%} & \textbf{99,9\,\%} & \textbf{0,29 / 1,05} & \(2{,}0^\circ\) / \(2{,}0^\circ\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El cuadro~\ref{tab:limites} da el volante que resulta en los límites y en el centro. En los extremos de \(x\) la partición satura: fuera de la primera o de la última, la pertenencia vale 1. En \(\varphi=-90^\circ\) y \(270^\circ\) todavía hay una regla activa, así que la tabla responde en todo el rango.
+
+\begin{table}[htbp]
+\centering
+\caption{Ejercicio de clase: ángulo del volante \(\delta\), en grados, en los límites y en el centro. El máximo es \(\pm50^\circ\).}
+\label{tab:limites}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\(\varphi\) & \(x=0\) & \(x=25\) & \(x=50\) & \(x=75\) & \(x=100\) \\
+\midrule
+\(-90^\circ\) & 9,8 & \(-9{,}8\) & \(-50{,}0\) & \(-50{,}0\) & \(-50{,}0\) \\
+\(0^\circ\) & 9,8 & \(-9{,}8\) & \(-50{,}0\) & \(-50{,}0\) & \(-50{,}0\) \\
+\(90^\circ\) & 50,0 & 50,0 & 0,0 & \(-50{,}0\) & \(-50{,}0\) \\
+\(180^\circ\) & 50,0 & 50,0 & 50,0 & 9,8 & \(-9{,}8\) \\
+\(270^\circ\) & 50,0 & 50,0 & 50,0 & 9,7 & \(-9{,}7\) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -994,6 +1036,8 @@ En MATLAB Online se corren siete scripts, como explica \texttt{MANUAL-MATLAB.md}
 \item \texttt{simular\_fase4\_tabla\_clase}: tabla de inferencia de \(7\times7\) en el ejercicio de clase.
 \item \texttt{simular\_fase4\_estacionamiento}: robot móvil con medidas, choques y correcciones.
 \end{itemize}
+Los scripts \texttt{simular\_fase1}, \texttt{simular\_fase2\_control} y la demostración ya se ejecutaron en MATLAB Online y coinciden con Python. A la fecha de este informe falta ejecutar los cinco de la fase~4; sus números esperados salen de Python.
+
 Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}

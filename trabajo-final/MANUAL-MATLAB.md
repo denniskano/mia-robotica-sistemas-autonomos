@@ -25,7 +25,7 @@ Hay dos caminos. Elige uno.
 
 **Desde GitHub**
 
-1. Abre el repositorio del grupo. Si el PR de la fase 1 todavía no está aceptado, abre la rama `final/fase1-dinamica` del fork que lo propone.
+1. Abre el repositorio del grupo. Si el PR más reciente todavía no está aceptado, abre la rama del fork que lo propone: cada una incluye todo lo anterior.
 2. Botón verde **Code** → **Download ZIP**.
 3. Descomprime el ZIP en tu computadora.
 
@@ -481,6 +481,7 @@ Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el
 4. Tiene que imprimir (pueden aparecer diferencias en el cuarto decimal):
 
    ```text
+   No hay activacion.txt: se usa activar = 1
    Ganancias: Kp = 4800 1/s^2, Kd = 120 1/s, Ki = 64000 1/s^3
    Equivalentes en par en home, D(i,i) Kp: 25.831, 107.165, 14.544 N m/rad
 
@@ -499,5 +500,15 @@ Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el
 5. Baja `control_monoarticular.slx`, que es parte de la entrega, y las dos figuras de `figuras/`: `f4_simulink.png` y `f4_simulink_modelo.png` (el diagrama).
 
 Para mostrarlo en la exposición, abre `control_monoarticular.slx` y pulsa **Run**: los demás `.m` tienen que estar en la misma carpeta. Doble clic en **PID no lineal** muestra los tres PID, uno por articulación; doble clic en **Cinematica directa** muestra las matrices de Denavit-Hartenberg.
+
+### La cara activa el robot
+
+El bloque **Cara reconocida** recibe el resultado del reconocimiento: con 1 el robot hace el recorrido, con 0 se queda en home.
+
+1. En la computadora, `python trabajo-final/python/activar_robot.py FOTO.jpg` escribe `trabajo-final/matlab/activacion.txt` con 1 si reconoció a un integrante y 0 si no.
+2. Sube `activacion.txt` a la carpeta de los `.m` y vuelve a ejecutar `simular_fase4_simulink`. La primera línea que imprime es el valor leído. Sin ese archivo usa 1.
+3. Con 0 imprime `Cara no reconocida: el robot se queda en home` y el movimiento de la punta, que tiene que ser casi cero.
+
+También se puede mostrar sin el archivo: en el modelo abierto, doble clic en **Cara reconocida**, cambia el valor a 0 y pulsa **Run**.
 
 Al principio del script, `visor = false` quita el dibujo 3D y `tiempo_real = false` simula lo más rápido posible.

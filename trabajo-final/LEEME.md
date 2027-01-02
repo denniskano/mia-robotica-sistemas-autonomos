@@ -428,6 +428,8 @@ El docente recomendó hacer el control de posición en Simulink, con un PID no l
 - **Cinemática directa** (MATLAB Function): las tres matrices de Denavit-Hartenberg.
 - **Visor 3D**: `dibujar_brazo.m` dibuja el brazo, la pieza y los puntos A, B y C mientras simula.
 
+El bloque `Cara reconocida` recibe el resultado de `python/activar_robot.py`, que escribe `matlab/activacion.txt`: con 1 el robot hace el recorrido y con 0 se queda en home.
+
 **Falta ejecutarlo en MATLAB.** `python/test_simulink.py` repite el diagrama bloque por bloque y da el mismo lazo que `simular_lazo` (diferencias menores que \(10^{-12}\)), así que se esperan los números del PID del recorrido: 1,40 mm de error máximo y 0,07 mm al soltar en B y en C. Los pasos están en `MANUAL-MATLAB.md`, sección 13.
 
 ## Fase 4: estacionamiento del robot móvil con lógica difusa

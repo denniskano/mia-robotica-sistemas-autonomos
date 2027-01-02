@@ -6,11 +6,23 @@
 %
 % Un PID por articulacion entrega u = qpp_ref + Kp e + Kd ep + Ki int(e). El bloque "Par calculado"
 % lo hace no lineal con el modelo dinamico: tau = D(q) u + C(q, qp) qp + G(q) + k q + c qp.
+%
+% La cara activa el robot: activar_robot.py escribe activacion.txt con 1 (integrante) o 0. Con 1
+% hace el recorrido; con 0 el control lo sostiene en home. Sin ese archivo se usa 1.
 clear; clc; close all
 
 modelo = 'control_monoarticular';
 visor = true;           % dibuja el brazo mientras simula
 tiempo_real = true;     % frena la simulacion al ritmo del reloj (R2019b o posterior)
+
+%% Senal del reconocimiento de caras
+activar = 1;
+if isfile('activacion.txt')
+    activar = double(isequal(readmatrix('activacion.txt'), 1));
+    fprintf('activacion.txt: %d\n', activar);
+else
+    fprintf('No hay activacion.txt: se usa activar = 1\n');
+end
 
 %% Datos: parametros del paper, tarea y ganancias
 p = parametros_final();
@@ -41,7 +53,7 @@ set_param(modelo, 'SolverType', 'Fixed-step', 'Solver', 'ode4', 'FixedStep', num
 espacio = get_param(modelo, 'ModelWorkspace');
 datos = struct('T', T, 'Kp', Kp, 'Kd', Kd, 'Ki', Ki, 'tau_max', 5, 'q0', tarea.puntos(:, 1), ...
     'puntos', tarea.puntos, 't_tramos', tarea.t_tramos, 'cargas', tarea.cargas, ...
-    'masa_carga', tarea.masa_carga);
+    'masa_carga', tarea.masa_carga, 'activar', activar);
 nombres = fieldnames(datos);
 for k = 1:numel(nombres)
     assignin(espacio, nombres{k}, datos.(nombres{k}))
@@ -52,8 +64,9 @@ bloque('simulink/Sources/Digital Clock', [modelo '/Reloj'], [30 60 80 90], 'Samp
 bloque('simulink/Sources/Constant', [modelo '/Puntos'], [20 120 90 150], 'Value', 'puntos', 'SampleTime', 'inf')
 bloque('simulink/Sources/Constant', [modelo '/Tiempos'], [20 180 90 210], 'Value', 't_tramos', 'SampleTime', 'inf')
 bloque('simulink/Sources/Constant', [modelo '/Cargas'], [20 240 90 270], 'Value', 'cargas', 'SampleTime', 'inf')
-funcion([modelo '/Trayectoria'], [150 60 270 270], {
-    'function [q, qp, qpp, carga] = trayectoria(t, puntos, t_tramos, cargas)'
+bloque('simulink/Sources/Constant', [modelo '/Cara reconocida'], [20 300 90 330], 'Value', 'activar', 'SampleTime', 'inf')
+funcion([modelo '/Trayectoria'], [150 60 270 330], {
+    'function [q, qp, qpp, carga] = trayectoria(t, puntos, t_tramos, cargas, activar)'
     '% Quintica por tramo entre los puntos articulares de A (home), B y C.'
     'n = numel(t_tramos) - 1;'
     'i = 1;'
@@ -73,11 +86,18 @@ funcion([modelo '/Trayectoria'], [150 60 270 270], {
     '    if t >= cargas(k, 1) && t < cargas(k, 2)'
     '        carga = 1;'
     '    end'
+    'end'
+    'if activar < 0.5                 % cara no reconocida: se queda en home'
+    '    q = puntos(:, 1);'
+    '    qp = zeros(3, 1);'
+    '    qpp = zeros(3, 1);'
+    '    carga = 0;'
     'end'});
 unir(modelo, 'Reloj/1', 'Trayectoria/1')
 unir(modelo, 'Puntos/1', 'Trayectoria/2')
 unir(modelo, 'Tiempos/1', 'Trayectoria/3')
 unir(modelo, 'Cargas/1', 'Trayectoria/4')
+unir(modelo, 'Cara reconocida/1', 'Trayectoria/5')
 
 %% Control: un PID por articulacion y el par calculado
 c = [modelo '/PID no lineal'];
@@ -253,10 +273,16 @@ punta_ref = filas(sal.get('punta_ref'));
 ep = 1e3 * sqrt(sum((punta - punta_ref).^2, 1));   % mm
 [~, i_B] = min(abs(t - tarea.cargas(1, 2)));
 [~, i_C] = min(abs(t - tarea.cargas(2, 2)));
+if activar < 0.5
+    movio = 1e3 * max(sqrt(sum((punta - punta(:, 1)).^2, 1)));
+    fprintf('\nCara no reconocida: el robot se queda en home (la punta se movio %.4f mm)\n', movio);
+end
 fprintf('\n%-34s %10.4f\n', 'RMSE error punta (mm)', sqrt(mean(ep.^2)));
 fprintf('%-34s %10.4f\n', 'Max error punta (mm)', max(ep));
-fprintf('%-34s %10.4f\n', 'Error al soltar en B (mm)', ep(i_B));
-fprintf('%-34s %10.4f\n', 'Error al soltar en C (mm)', ep(i_C));
+if activar > 0.5
+    fprintf('%-34s %10.4f\n', 'Error al soltar en B (mm)', ep(i_B));
+    fprintf('%-34s %10.4f\n', 'Error al soltar en C (mm)', ep(i_C));
+end
 fprintf('%-34s %10.4f %10.4f %10.4f\n', 'Max |tau| (N m)', max(abs(tau), [], 2));
 
 %% Figura
@@ -281,7 +307,11 @@ if ~exist('figuras', 'dir')
     mkdir('figuras')
 end
 exportgraphics(fig, fullfile('figuras', 'f4_simulink.png'), 'Resolution', 150)
-print(['-s' modelo], '-dpng', '-r150', fullfile('figuras', 'f4_simulink_modelo.png'))
+try
+    print(['-s' modelo], '-dpng', '-r150', fullfile('figuras', 'f4_simulink_modelo.png'))
+catch e
+    warning('No se pudo guardar la imagen del diagrama: %s', e.message)
+end
 fprintf('\nFiguras guardadas en figuras/\n');
 
 %% Funciones locales
