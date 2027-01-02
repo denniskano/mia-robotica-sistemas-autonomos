@@ -1,0 +1,27 @@
+% Diagrama de bloques del modelo control_monoarticular de Simulink.
+\begin{tikzpicture}[>=stealth,font=\small,
+  bloque/.style={draw,rounded corners=2pt,align=center,minimum height=1.05cm,fill=blue!6},
+  planta/.style={bloque,fill=orange!15},
+  salida/.style={bloque,fill=green!10}]
+  \node[bloque,minimum height=4.3cm] (tra) at (0,0) {Trayectoria\\(MATLAB\\Function)\\[2pt]A = home,\\B y C};
+  \node[bloque] (p1) at (4.1,1.6) {PID articulación 1};
+  \node[bloque] (p2) at (4.1,0) {PID articulación 2};
+  \node[bloque] (p3) at (4.1,-1.6) {PID articulación 3};
+  \node[bloque,minimum height=4.3cm] (par) at (8.3,0) {Par calculado\\(MATLAB\\Function)\\[4pt]$D(q)\,(\ddot q_d+u)$\\$+\,C\dot q+G$\\$+\,kq+c\dot q$};
+  \node[bloque] (sat) at (11.5,0) {Límite\\$\pm5$~N\,m};
+  \node[planta] (rob) at (14.7,0) {Robot\\retenedor, dinámica\\directa, $\frac{1}{s}$, $\frac{1}{s}$};
+  \node[salida] (dh) at (14.7,2.6) {Cinemática directa\\Denavit--Hartenberg};
+  \node[salida] (vis) at (19.2,2.6) {Visor 3D\\y error en B y C};
+  \node[bloque] (mue) at (11.5,-3.2) {Muestreo\\cada 1 ms};
+  \foreach \i/\y in {1/1.6,2/0,3/-1.6} {
+    \draw[->] (tra.east |- p\i) -- node[above] {$q_{d\i}$} (p\i);
+    \draw[->] (p\i) -- node[above] {$u_\i$} (par.west |- p\i);
+  }
+  \draw[->] (par) -- node[above] {$\tau$} (sat);
+  \draw[->] (sat) -- (rob);
+  \draw[->] (rob) -- node[right] {$q$} (dh);
+  \draw[->] (dh) -- node[above] {$x,y,z$} (vis);
+  \draw[->] (rob) |- node[pos=0.25,right] {$q,\dot q$} (mue);
+  \draw[->] (mue) -| node[pos=0.25,above] {$q,\dot q$} (par);
+  \draw[->] (mue.west -| par.south) -| (p3.south);
+\end{tikzpicture}

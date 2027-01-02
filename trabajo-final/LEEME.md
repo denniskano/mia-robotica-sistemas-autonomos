@@ -396,6 +396,18 @@ Tarda unos 6 minutos con 20 procesos y necesita `python/modelos/residuo.npz`. Es
 
 Los esquemas de los anexos del informe están en `informe/esquemas/`, dibujados con TikZ.
 
+## Fase 4: control en Simulink
+
+El docente recomendó hacer el control de posición en Simulink, con un PID no lineal por articulación y las ganancias a partir del modelo dinámico. `matlab/simular_fase4_simulink.m` arma el modelo `control_monoarticular.slx` por código y lo corre sobre el recorrido A (home) → B → C:
+
+- **Trayectoria** (MATLAB Function): la quíntica por tramo y los intervalos en que la pinza lleva la pieza.
+- **PID no lineal**: tres PID, uno por articulación, y el bloque de par calculado, \(\tau = D(q)(\ddot q_d + u) + C\dot q + G + kq + c\dot q\). Con el modelo exacto queda \((s + \omega_n)^3 = 0\) en cada articulación: \(K_p = 3\omega_n^2 = 4800\), \(K_d = 3\omega_n = 120\), \(K_i = \omega_n^3 = 64000\), con \(\omega_n = 40\) rad/s.
+- **Robot**: retenedor de orden cero, dinámica directa y dos integradores (`ode4`, 1 ms).
+- **Cinemática directa** (MATLAB Function): las tres matrices de Denavit-Hartenberg.
+- **Visor 3D**: `dibujar_brazo.m` dibuja el brazo, la pieza y los puntos A, B y C mientras simula.
+
+**Falta ejecutarlo en MATLAB.** `python/test_simulink.py` repite el diagrama bloque por bloque y da el mismo lazo que `simular_lazo` (diferencias menores que \(10^{-12}\)), así que se esperan los números del PID del recorrido: 1,40 mm de error máximo y 0,07 mm al soltar en B y en C. Los pasos están en `MANUAL-MATLAB.md`, sección 13.
+
 ## Fase 4: estacionamiento del robot móvil con lógica difusa
 
 El temario del final pide «ejecutar la tabla de inferencia para el correcto estacionamiento del robot móvil». La tabla es de 7 × 7: 7 particiones de la posición, 7 del ángulo y 7 de la salida, numeradas de 0 a 6. Se usa dos veces: en el ejercicio de clase, con sus mismas particiones y su modelo, y en un robot con medidas, choques y correcciones.

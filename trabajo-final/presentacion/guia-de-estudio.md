@@ -42,7 +42,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Koc Góngora, Luis Enrique
 
-**Láminas:** 1 (portada), 7 (criterio de ganancias), 14 (hallazgos), 17 (robot móvil).
+**Láminas:** 1 (portada), 7 (criterio de ganancias), 14 (hallazgos), 18 (robot móvil).
 
 **Debe poder explicar:**
 
@@ -50,7 +50,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué ζ = 1: amortiguamiento crítico, la respuesta más rápida sin sobrepico. Un sobrepico al bajar a A o a B puede golpear la pieza.
 - El barrido: error máximo de la punta del par calculado 30,3 mm con ωn = 15; 11,2 con 25; 4,4 con 40; 2,0 con 60; 1,1 con 80. Se eligió el menor que baja de 5 mm.
 - Los tres hallazgos de la lámina 14.
-- El robot móvil (lámina 17): mide la distancia x a la línea de aproximación y el ángulo φ. Cada variable tiene siete conjuntos, los del código de clase, y la tabla de 7 × 7 (49 reglas) da una de siete salidas, de 0 a 6; 3 es volante recto. Mamdani: mínimo para cada regla, máximo para unirlas y centroide para el ángulo.
+- El robot móvil (lámina 18): mide la distancia x a la línea de aproximación y el ángulo φ. Cada variable tiene siete conjuntos, los del código de clase, y la tabla de 7 × 7 (49 reglas) da una de siete salidas, de 0 a 6; 3 es volante recto. Mamdani: mínimo para cada regla, máximo para unirlas y centroide para el ángulo.
 
 **Preguntas probables:**
 
@@ -64,7 +64,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Meléndez García, Herbert Antonio
 
-**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 19 (demostración).
+**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 20 (demostración).
 
 **Debe poder explicar:**
 
@@ -79,11 +79,11 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - *¿Por qué el límite de 5 N·m?* Es un supuesto: 1,5 veces el par máximo de la tarea (3,39 N·m). El artículo no da los motores.
 - *¿La demo es en tiempo real?* La simulación es a 1 kHz y el video se arma a 25 cuadros por segundo con los mismos datos.
 
-**Trampa:** decir que en la demo de MATLAB está la red. La red solo está en Python; la demo de MATLAB compara PD + G contra el par calculado de la fase 2. El PID sí está en MATLAB, en `simular_fase4_tres_puntos`.
+**Trampa:** decir que en la demo de MATLAB está la red. La red solo está en Python; la demo de MATLAB compara PD + G contra el par calculado de la fase 2. El PID sí está en MATLAB, en `simular_fase4_tres_puntos`, y en Simulink.
 
 ## Mancilla Antay, Alex Felipe
 
-**Láminas:** 3 (modelado dinámico), 10 (IA A), 20 (conclusiones).
+**Láminas:** 3 (modelado dinámico), 10 (IA A), 21 (conclusiones).
 
 **Debe poder explicar:**
 
@@ -123,7 +123,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Gutierrez Vilca, Adrian Jesus
 
-**Láminas:** 5 (tarea y planificación), 12 (estudio de robustez), 16 (tres puntos), 18 (visión artificial).
+**Láminas:** 5 (tarea y planificación), 12 (estudio de robustez), 16 (tres puntos), 19 (visión artificial).
 
 **Debe poder explicar:**
 
@@ -146,13 +146,14 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Dávila Anaya, Nicolás Sebastián
 
-**Láminas:** 6 (dos controladores), 9 (lazo discreto y retenedor), 13 (resultados de robustez).
+**Láminas:** 6 (dos controladores), 9 (lazo discreto y retenedor), 13 (resultados de robustez), 17 (Simulink).
 
 **Debe poder explicar:**
 
 - PD + gravedad: τ = Kp e + Kd ė + G(q) + kq. El argumento de Lyapunov: V = energía cinética + ½eᵀKp e. Con Ḋ − 2C antisimétrica, V̇ = −q̇ᵀ(Kd + c)q̇ ≤ 0, y por LaSalle el error converge para una referencia fija. No garantiza seguimiento de trayectorias.
 - Par calculado: τ = D(q)(q̈d + Kd ė + Kp e) + Cq̇ + G + kq + cq̇. Cancela la dinámica y deja un error lineal y desacoplado.
 - El PID de la fase 3: polos triples en −ωn, o sea (s + ωn)³ = s³ + 3ωn s² + 3ωn² s + ωn³, de donde Kd = 3ωn, Kp = 3ωn², Ki = ωn³. Anti-windup: deja de integrar cuando algún par satura.
+- El modelo de Simulink (lámina 17): trayectoria, un PID por articulación, par calculado con D, C y G, límite de ±5 N·m, robot (retenedor, dinámica directa y dos integradores), cinemática directa con Denavit-Hartenberg y visor 3D. Es no lineal porque D(q) cambia con la postura: en home, Kp equivale a 25,8, 107,2 y 14,5 N·m/rad.
 - El retenedor de orden cero (lámina 9): el par se calcula cada T = 1 ms y se mantiene constante hasta la muestra siguiente. Equivale a un retardo de T/2: 1,15° de atraso con ωn = 40 rad/s.
 - La estabilidad discreta: se linealiza el brazo en reposo, se discretiza con retenedor, como `c2d` en la Clase 11, y el lazo es estable si todos los polos cumplen |z| < 1.
 - La tabla de la lámina 13 y por qué la diferencia la hace la integral.
@@ -182,6 +183,6 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 
 ## Ensayo sugerido
 
-1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 20 minutos.
+1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 21 minutos; el docente fijó un máximo de 30.
 2. Una ronda de preguntas cruzadas: cada integrante le hace a otro dos preguntas de esta guía que no sean de su propia sección.
 3. Probar el video y el respaldo de MATLAB en la computadora con la que se va a proyectar.

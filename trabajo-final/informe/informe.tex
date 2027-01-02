@@ -662,6 +662,47 @@ El segundo viaje no acumula error en los controladores con integral: sueltan en 
 
 La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no esté justo sobre ella. Sobre la planta real, el PID llega a 0,7~mm de A y a 0,2~mm de B antes de agarrar, así que el supuesto es razonable. PD + G llega a 22,4 y 35,8~mm: en un robot real no agarraría la pieza.
 
+\subsection{Control monoarticular en Simulink}
+\label{sec:simulink}
+
+Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
+
+\esquema{simulink}{1}{Diagrama del modelo de Simulink. En azul, el control digital; en naranja, el robot; en verde, la cinemática directa y el visor.}{fig:simulink}
+
+\paragraph{Un PID por articulación.} Cada articulación tiene su propio PID, que solo mira su error \(e_i=q_{d,i}-q_i\):
+\begin{equation}
+u_i=K_p e_i+K_d\dot e_i+K_i\!\int\! e_i\,dt .
+\label{eq:pidmono}
+\end{equation}
+El modelo dinámico convierte esas tres señales en pares, y eso vuelve no lineal al PID:
+\begin{equation}
+\tau=D(q)\,(\ddot q_d+u)+C(q,\dot q)\,\dot q+G(q)+k\,q+c\,\dot q .
+\label{eq:pidnolineal}
+\end{equation}
+
+\paragraph{Ganancias a partir del modelo.} Si el modelo es exacto, al reemplazar la ecuación~\eqref{eq:pidnolineal} en la dinámica del robot se cancelan \(C\), \(G\), el resorte y el amortiguador. En cada articulación queda, sin acoplamiento con las otras,
+\[ \frac{d^3e_i}{dt^3}+K_d\,\ddot e_i+K_p\,\dot e_i+K_i\,e_i=0 . \] Pedimos los tres polos en \(-\omega_n\), es decir \((s+\omega_n)^3=0\), para que no haya oscilación. Con \(\omega_n=40\)~rad/s resulta \(K_p=3\omega_n^2=4800\)~s\(^{-2}\), \(K_d=3\omega_n=120\)~s\(^{-1}\) y \(K_i=\omega_n^3=64000\)~s\(^{-3}\). La ganancia que ve cada motor es \(D_{ii}(q)K_p\) y cambia con la postura: en home vale 25,83, 107,17 y 14,54~N\,m/rad. Un PID de ganancias fijas tendría que elegir una sola postura.
+
+\paragraph{Cinemática directa.} Otro bloque MATLAB Function multiplica las tres matrices de Denavit--Hartenberg del cuadro~\ref{tab:dh} y entrega la posición de la punta y del codo. Con ella se mide el error en B y en C, y un visor 3D dibuja el brazo durante la simulación.
+
+\begin{table}[ht]
+\centering
+\caption{Parámetros de Denavit--Hartenberg que usa el bloque de cinemática directa.}
+\label{tab:dh}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Articulación & \(\theta\) & \(d\) (m) & \(a\) (m) & \(\alpha\) \\
+\midrule
+1 & \(q_1\) & 0,04 & 0 & 90° \\
+2 & \(q_2\) & 0 & 0,29 & 0° \\
+3 & \(q_3\) & 0 & 0,24 & 0° \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comprobación.} Repetimos el diagrama bloque por bloque en Python. Las posiciones articulares coinciden con las del lazo de la sección~\ref{sec:trespuntos} hasta \(10^{-12}\)~rad, y la punta por Denavit--Hartenberg, con la ecuación~\eqref{eq:directa}. Por eso los errores esperados en Simulink son los de la última columna del cuadro~\ref{tab:trespuntos}: 1,40~mm como máximo y 0,07~mm al soltar en B y en C. A la fecha de este informe falta ejecutar el modelo en MATLAB para confirmarlos.
+
 \subsection{Estacionamiento del robot móvil con lógica difusa}
 \label{sec:movil}
 
@@ -679,7 +720,7 @@ La dirección sale de dos preguntas: cuánto está corrido el robot (\(x\)) y cu
 
 La celda central es el objetivo: robot centrado y derecho, volante recto. La tabla es simétrica, porque izquierda y derecha son espejo, y monótona: al recorrer una fila o una columna los valores solo suben o solo bajan. Cerca del centro los giros son suaves; lejos, a fondo. Para llenarla partimos de la tabla clásica de franjas diagonales y una búsqueda cambió de a una celda, con su simétrica, mientras bajara el error final desde 250 posiciones iniciales.
 
-\paragraph{Ejercicio de clase.} El código del curso trae una base de reglas de partida. Dejamos igual sus particiones, su modelo y su salida, y cambiamos solo la tabla. La figura~\ref{fig:tablaclase} y la tabla~\ref{tab:tablaclase} comparan las dos sobre 1000 posiciones al azar, distintas de las 250 de la búsqueda. Contamos como bien estacionado al robot que termina a menos de 1,5 unidades de la meta, con un ancho de 6, y a menos de \(5^\circ\).
+\paragraph{Ejercicio de clase.} El código del curso trae una base de reglas de partida. Dejamos igual sus particiones, su modelo y su salida, y cambiamos solo la tabla. La figura~\ref{fig:tablaclase} y el cuadro~\ref{tab:tablaclase} comparan las dos sobre 1000 posiciones al azar, distintas de las 250 de la búsqueda. Contamos como bien estacionado al robot que termina a menos de 1,5 unidades de la meta, con un ancho de 6, y a menos de \(5^\circ\).
 
 \begin{table}[htbp]
 \centering
@@ -812,7 +853,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
-\item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error.
+\item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error. El control está también como diagrama de Simulink, con un PID por articulación y las ganancias a partir del modelo dinámico; falta ejecutarlo en MATLAB.
 \item La cámara simulada ubica la pieza con 0,31~mm de error medio, y la punta llega a 0,33~mm de ella en 50 tareas completas. Es un render: con una cámara real el error sería mayor.
 \item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 73\,\%, parecido al 69\,\% de un control lineal ajustado, y siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%. En el ejercicio de clase, cambiar solo la tabla lleva los estacionamientos correctos del 4,6 al 99,9\,\%.
 \end{itemize}
@@ -920,12 +961,13 @@ Desde la raíz del repositorio:
 \item Estacionamiento: \texttt{python trabajo-final/python/fase4\_estacionamiento.py} (hasta cuatro minutos).
 \item Visión artificial: \texttt{python trabajo-final/python/fase4\_vision.py} (unos 8 minutos).
 \end{itemize}
-En MATLAB Online se corren cinco scripts, como explica \texttt{MANUAL-MATLAB.md}:
+En MATLAB Online se corren siete scripts, como explica \texttt{MANUAL-MATLAB.md}:
 \begin{itemize}
 \item \texttt{simular\_fase1}: modelo dinámico.
 \item \texttt{simular\_fase2\_control}: control nominal.
 \item \texttt{simular\_fase4\_discreto}: lazo discreto y retenedor.
 \item \texttt{simular\_fase4\_tres\_puntos}: recorrido A \(\to\) B \(\to\) C.
+\item \texttt{simular\_fase4\_simulink}: el mismo recorrido, con el control en Simulink.
 \item \texttt{simular\_fase4\_tabla\_clase}: tabla de inferencia de \(7\times7\) en el ejercicio de clase.
 \item \texttt{simular\_fase4\_estacionamiento}: robot móvil con medidas, choques y correcciones.
 \end{itemize}

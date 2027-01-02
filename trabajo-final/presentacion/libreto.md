@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Veinte láminas. Tiempo hablado: 17 min 55 s (1075 s) más la demostración de unos 2 min (la lámina 19 incluye los videos), unos 20 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12, 15 y 18 (300 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
+Sigue `presentacion.pdf`. Veintiún láminas. Tiempo hablado: 18 min 55 s (1135 s) más la demostración de unos 2 min (la lámina 20 incluye los videos), unos 21 minutos en total. El docente fijó un máximo de 30 minutos, así que quedan unos 9 para mostrar Simulink en vivo y para preguntas. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12, 15 y 19 (300 s; queda en 15 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (60 s), 18 (70 s), 19 (demostración, 120 s), 20 (60 s). Suma: 1075 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (60 s), 18 (60 s), 19 (70 s), 20 (demostración, 120 s), 21 (60 s). Suma: 1135 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -164,7 +164,19 @@ A la derecha está el error de la punta. En las zonas grises lleva la pieza. El 
 
 Lo repetimos con los 100 robots distintos. Con el PID, los 100 sueltan a menos de 5 milímetros en B y también en C.
 
-## 17. Robot móvil: estacionar con una tabla de inferencia
+## 17. Control en Simulink: un PID no lineal por articulación
+
+Voz: Dávila. Unos 60 segundos. Seguir el diagrama de izquierda a derecha.
+
+Este es el control en Simulink. La trayectoria entrega dónde tiene que estar cada articulación. Cada una tiene su propio PID, que mira solo su error.
+
+Después viene el modelo dinámico. Multiplica por la matriz de inercia y suma Coriolis, gravedad, resorte y amortiguador. Eso lo vuelve un PID no lineal: la misma corrección pide más par en la postura en que el brazo pesa más.
+
+Las ganancias salen de ese modelo. Como cancela la dinámica, cada articulación queda con una ecuación de tercer orden, y le pedimos tres polos iguales en menos 40.
+
+Arriba, la cinemática directa con Denavit-Hartenberg calcula la punta, y el visor muestra cómo llega a B y a C.
+
+## 18. Robot móvil: estacionar con una tabla de inferencia
 
 Voz: Koc. Unos 60 segundos. Señalar la celda 3 del centro de la tabla y después el 100 por ciento.
 
@@ -176,7 +188,7 @@ En el código de clase cambiamos solo la tabla. Con la de partida, el robot qued
 
 Después la pusimos en un robot con medidas y una cochera con 8 centímetros libres a cada lado. Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacionó desde las 300 posiciones que probamos, también con ruido.
 
-## 18. Visión artificial: la cámara encuentra la pieza
+## 19. Visión artificial: la cámara encuentra la pieza
 
 Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
 
@@ -186,7 +198,7 @@ Con seis marcadores de posición conocida calculamos la homografía con OpenCV, 
 
 En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
 
-## 19. Demostración en simulación
+## 20. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -200,9 +212,9 @@ Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 10 segund
 
 Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 9 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
 
-Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB está `simular_fase4_tres_puntos` (sección 11).
+Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB están `simular_fase4_tres_puntos` (sección 11) y el modelo de Simulink (sección 13). Antes de llevarlos a la exposición hay que haberlos ejecutado.
 
-## 20. Conclusiones
+## 21. Conclusiones
 
 Voz: Mancilla. Unos 60 segundos.
 
@@ -238,7 +250,11 @@ Cualquiera del grupo.
 
 **¿Por qué el PID aguanta menos periodo que el par calculado?** Sus ganancias son más altas: Kp es 3 veces y Kd 1,5 veces las del par calculado. Además, la integral agrega atraso de fase. Las dos cosas lo hacen más sensible al retardo del retenedor. Al crecer T sale del círculo un par complejo, una oscilación lenta. En PD más gravedad y en el par calculado, en cambio, sale un polo real por z igual a menos 1: el modo rápido del amortiguamiento, que cambia de signo en cada muestra.
 
-**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`.
+**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`, y en Simulink.
+
+**¿Cómo se llega del Denavit-Hartenberg a las ganancias?** Con Denavit-Hartenberg se ubica cada eslabón. De ahí salen los jacobianos de los centros de masa, que dan las velocidades y la energía cinética. Con Lagrange, esa energía y la potencial dan D, C y G. El par calculado cancela esos términos y las ganancias se eligen por los polos: 3 wn al cuadrado, 3 wn y wn al cubo.
+
+**¿Por qué es no lineal si cada articulación tiene un PID común?** Porque la salida del PID se multiplica por D(q) y se le suman C, G y el resorte, que dependen de la postura. Visto desde el motor, la ganancia cambia mientras el brazo se mueve.
 
 **¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. Así lo confirmó el profesor, que también pidió que A sea el home. Las coordenadas de C las elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 22,4 milímetros de A y en un robot real no la agarraría.
 

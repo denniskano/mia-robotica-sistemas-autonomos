@@ -456,3 +456,48 @@ Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el
 
 4. Las figuras quedan en `figuras/`: `f4_tabla_clase.png` (particiones y maniobras del ejercicio de clase), `f4_estacionamiento.png` (azul en reversa, naranja hacia adelante) y `f4_superficie_difusa.png` (el ángulo del volante para cada posición y orientación).
 5. Para probar otra posición inicial, cambia una fila de `inicios`: x, y en metros y el ángulo en radianes. Para probar otra tabla, cambia las celdas de `tabla` (números de 0 a 6).
+
+## 13. El control en Simulink
+
+`simular_fase4_simulink` arma el modelo `control_monoarticular.slx` bloque por bloque, lo simula y muestra el brazo en 3D mientras va de A (home) a B y a C. Necesita Simulink, que viene en MATLAB Online si la licencia lo incluye. Para saberlo, ejecuta `ver simulink`: tiene que aparecer la versión.
+
+**Este script todavía no se ejecutó en MATLAB.** Sus números esperados salen de repetir el mismo diagrama en Python (`python/test_simulink.py`). Si da un error, copia el mensaje completo.
+
+1. Tienen que estar en `final` los archivos de las secciones 3, 8 y 11.
+2. Sube estos dos, que están en `trabajo-final/matlab/`:
+
+   | Archivo | Para qué sirve |
+   | --- | --- |
+   | `simular_fase4_simulink.m` | El script que se corre: crea el modelo y lo simula |
+   | `dibujar_brazo.m` | El visor 3D, que llama el modelo |
+
+3. Ejecuta:
+
+   ```matlab
+   simular_fase4_simulink
+   ```
+
+   La primera vez tarda más, porque Simulink compila los bloques MATLAB Function.
+4. Tiene que imprimir (pueden aparecer diferencias en el cuarto decimal):
+
+   ```text
+   Ganancias: Kp = 4800 1/s^2, Kd = 120 1/s, Ki = 64000 1/s^3
+   Equivalentes en par en home, D(i,i) Kp: 25.831, 107.165, 14.544 N m/rad
+
+   Modelo guardado en control_monoarticular.slx
+
+   RMSE error punta (mm)                  0.1695
+   Max error punta (mm)                   1.3989
+   Error al soltar en B (mm)              0.0663
+   Error al soltar en C (mm)              0.0652
+   Max |tau| (N m)                        2.6729     3.1385     3.0916
+
+   Figuras guardadas en figuras/
+   ```
+
+   Son los mismos números de la columna "Par calculado PID" de la sección 11.
+5. Baja `control_monoarticular.slx`, que es parte de la entrega, y las dos figuras de `figuras/`: `f4_simulink.png` y `f4_simulink_modelo.png` (el diagrama).
+
+Para mostrarlo en la exposición, abre `control_monoarticular.slx` y pulsa **Run**: los demás `.m` tienen que estar en la misma carpeta. Doble clic en **PID no lineal** muestra los tres PID, uno por articulación; doble clic en **Cinematica directa** muestra las matrices de Denavit-Hartenberg.
+
+Al principio del script, `visor = false` quita el dibujo 3D y `tiempo_real = false` simula lo más rápido posible.

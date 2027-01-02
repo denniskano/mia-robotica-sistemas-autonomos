@@ -6,6 +6,7 @@
 \usepackage{lmodern}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tikz}
 
 \graphicspath{{figuras/}{../python/figuras/}{../matlab/figuras/}}
 
@@ -392,6 +393,20 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 \cifra{100 \%}{de 100 robots sueltan a menos de 5 mm en B y en C con el PID}
 \end{column}
 \end{columns}
+\end{frame}
+
+\begin{frame}{Control en Simulink: un PID no lineal por articulación}
+\begin{center}
+\shorthandoff{<>}%
+\resizebox{0.93\textwidth}{!}{\input{../informe/esquemas/simulink}}%
+\shorthandon{<>}
+\end{center}
+\vspace{-0.3em}
+{\small
+\begin{itemize}
+\item Las ganancias salen del modelo dinámico: \((s+\omega_n)^3=0\) da \(K_p=4800\), \(K_d=120\), \(K_i=64000\)
+\item \(D(q)\) las adapta a la postura: en home equivalen a 25,8, 107,2 y 14,5 N\,m/rad
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Robot móvil: estacionar con una tabla de inferencia}
