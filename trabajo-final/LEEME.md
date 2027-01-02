@@ -23,7 +23,7 @@ G &= g\,\big[\,0,\; m_2 X_2 c_2 + m_3 (l_2 c_2 + X_3 c_{23}),\; m_3 X_3 c_{23}\,
 
 ### MATLAB
 
-La guía paso a paso, con la salida esperada número por número y qué hacer si algo no coincide, está en [`MANUAL-MATLAB.md`](MANUAL-MATLAB.md). En corto: en MATLAB Online, sube los `.m` de `matlab/` a una carpeta propia y, desde esa carpeta, ejecuta:
+Para correr todos los scripts de una vez: [`GUIA-RAPIDA-MATLAB.md`](GUIA-RAPIDA-MATLAB.md) (`correr_todo`). La guía paso a paso, con la salida esperada número por número y qué hacer si algo no coincide, está en [`MANUAL-MATLAB.md`](MANUAL-MATLAB.md). En corto: en MATLAB Online, sube los `.m` de `matlab/` a una carpeta propia y, desde esa carpeta, ejecuta:
 
 ```matlab
 simular_fase1
@@ -430,7 +430,7 @@ El docente recomendó hacer el control de posición en Simulink, con un PID no l
 
 El bloque `Cara reconocida` recibe el resultado de `python/activar_robot.py`, que escribe `matlab/activacion.txt`: con 1 el robot hace el recorrido y con 0 se queda en home.
 
-**Falta ejecutarlo en MATLAB.** `python/test_simulink.py` repite el diagrama bloque por bloque y da el mismo lazo que `simular_lazo` (diferencias menores que \(10^{-12}\)), así que se esperan los números del PID del recorrido: 1,40 mm de error máximo y 0,07 mm al soltar en B y en C. Los pasos están en `MANUAL-MATLAB.md`, sección 13.
+Se ejecutó en MATLAB R2026b el 29 de diciembre de 2026 ([salida](matlab/salida-fase4.md)). `python/test_simulink.py` repite el diagrama bloque por bloque y da el mismo lazo que `simular_lazo` (diferencias menores que \(10^{-12}\)), y MATLAB dio los números del PID del recorrido: 1,40 mm de error máximo y 0,07 mm al soltar en B y en C. Los pasos están en `MANUAL-MATLAB.md`, sección 13.
 
 ## Fase 4: estacionamiento del robot móvil con lógica difusa
 

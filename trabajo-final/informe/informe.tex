@@ -688,7 +688,7 @@ La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no
 \subsection{Control monoarticular en Simulink}
 \label{sec:simulink}
 
-Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
+Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}; el modelo abierto está en la figura~\ref{fig:simulinkmodelo}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
 
 \esquema{simulink}{1}{Diagrama del modelo de Simulink. En azul, el control digital; en naranja, el robot; en verde, la señal de la cara, la cinemática directa y el visor.}{fig:simulink}
 
@@ -744,7 +744,9 @@ Articulación & \(\theta\) & \(d\) (m) & \(a\) (m) & \(\alpha\) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Comprobación.} Repetimos el diagrama bloque por bloque en Python. Las posiciones articulares coinciden con las del lazo de la sección~\ref{sec:trespuntos} hasta \(10^{-12}\)~rad, y la punta por Denavit--Hartenberg, con la ecuación~\eqref{eq:directa}. Por eso los errores esperados en Simulink son los de la última columna del cuadro~\ref{tab:trespuntos}: 1,40~mm como máximo y 0,07~mm al soltar en B y en C. A la fecha de este informe falta ejecutar el modelo en MATLAB para confirmarlos.
+\paragraph{Comprobación.} Repetimos el diagrama bloque por bloque en Python. Las posiciones articulares coinciden con las del lazo de la sección~\ref{sec:trespuntos} hasta \(10^{-12}\)~rad, y la punta por Denavit--Hartenberg, con la ecuación~\eqref{eq:directa}. El modelo se ejecutó en MATLAB Online (R2026b, figura~\ref{fig:simulinkres}) y dio los mismos errores, los de la última columna del cuadro~\ref{tab:trespuntos}: 1,40~mm como máximo y 0,07~mm al soltar en B y en C.
+
+\fig{f4_simulink}{0.95}{Resultado del modelo de Simulink en MATLAB Online. A la izquierda, la referencia y la posición de cada articulación, casi superpuestas; a la derecha, el error de la punta. Los picos aparecen al agarrar y al soltar la pieza.}{fig:simulinkres}
 
 \subsection{Estacionamiento del robot móvil con lógica difusa}
 \label{sec:movil}
@@ -916,7 +918,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
-\item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error. El control está también como diagrama de Simulink, con un PID por articulación y las ganancias a partir del modelo dinámico; falta ejecutarlo en MATLAB.
+\item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error. El control está también como diagrama de Simulink, con un PID por articulación y las ganancias a partir del modelo dinámico, y en MATLAB da los mismos errores que en Python.
 \item El reconocimiento de caras elige al integrante correcto en las 26 fotos que no vio, y activa el robot en 20. Rechazar a cualquier desconocido exige entrenar con más caras ajenas.
 \item La cámara simulada ubica la pieza con 0,31~mm de error medio, y la punta llega a 0,33~mm de ella en 50 tareas completas. Es un render: con una cámara real el error sería mayor.
 \item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 73\,\%, parecido al 69\,\% de un control lineal ajustado, y siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%. En el ejercicio de clase, cambiar solo la tabla lleva los estacionamientos correctos del 4,6 al 99,9\,\%.
@@ -1036,11 +1038,13 @@ En MATLAB Online se corren siete scripts, como explica \texttt{MANUAL-MATLAB.md}
 \item \texttt{simular\_fase4\_tabla\_clase}: tabla de inferencia de \(7\times7\) en el ejercicio de clase.
 \item \texttt{simular\_fase4\_estacionamiento}: robot móvil con medidas, choques y correcciones.
 \end{itemize}
-Los scripts \texttt{simular\_fase1}, \texttt{simular\_fase2\_control} y la demostración ya se ejecutaron en MATLAB Online y coinciden con Python. A la fecha de este informe falta ejecutar los cinco de la fase~4; sus números esperados salen de Python.
+\texttt{correr\_todo} los ejecuta seguidos. El 29 de diciembre de 2026 los siete terminaron sin errores en MATLAB R2026b y dieron los mismos números que Python; la salida está en \texttt{matlab/salida-fase4.md}.
 
 Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}
+
+\fig{f4_simulink_modelo}{1}{Modelo \texttt{control\_monoarticular.slx} abierto en Simulink (captura de MATLAB Online).}{fig:simulinkmodelo}
 
 \fig{f2_04_error_punta}{0.72}{Error de la punta en la tarea, PD + G y par calculado (MATLAB Online).}{fig:errpunta}
 
