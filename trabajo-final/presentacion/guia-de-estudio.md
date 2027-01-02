@@ -132,6 +132,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué la quíntica es articular y no cartesiana: es más simple, y la altura de paso de 0,22 m da holgura sobre el obstáculo (la punta no baja de 0,213 m en el traslado).
 - El Monte Carlo: 100 robots sorteados alrededor de la planta real (masas e inercias ±10 %, k y c ±20 %, fricción de 0,02 a 0,08 N·m, carga de 0 a 0,08 kg), con encoder de 12 bits, velocidad filtrada a 20 Hz y 1 ms de retardo. Éxito: pieza a menos de 5 mm de B, sin tocar el obstáculo y con saturación de 5 % del tiempo como máximo.
 - Tres puntos: A es home, por pedido del profesor. Recibe la pieza en A, la suelta en B, espera 0,5 s, la vuelve a agarrar y la suelta en C = (0,12; −0,32; 0,06) m. Dura 10 s. En los 100 robots, el PID con la red deja medianas de 0,26 mm en B y en C.
+- Reconocimiento de caras: detector Haar de OpenCV, imagen de 20 × 20 en blanco y negro y un MLP (400 entradas, 40 neuronas ocultas, una salida por integrante). En fotos que no vio elige bien 26 de 26 y activa el robot en 20. Las caras ajenas se entrenan con todas las salidas en cero, y un umbral de 0,84 decide si el robot se mueve.
 - Visión artificial: cámara virtual cenital, seis marcadores, `cv2.findHomography` y umbral HSV. Error de detección 0,31 mm de media (máximo 0,55 mm, 100 piezas); error de la punta al agarre 0,33 mm (50 tareas, 100 % de éxito). Si se calibra en la mesa y no a la altura de la tapa, el paralaje da 12 mm de error.
 
 **Preguntas probables:**

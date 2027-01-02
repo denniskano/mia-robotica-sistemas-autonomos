@@ -16,6 +16,7 @@ import numpy as np
 
 import control as ct
 import dinamica as dn
+import fase4_caras as f4
 import reconocimiento as rc
 
 
@@ -119,6 +120,34 @@ class TestDatos(unittest.TestCase):
         np.testing.assert_array_equal(Yb, np.eye(2)[etiquetas])
 
 
+    def test_las_caras_ajenas_entran_con_todas_las_salidas_en_cero(self):
+        caras_por_persona = {"ana": [_cara_sintetica(0)], "beto": [_cara_sintetica(1)]}
+        X, Yb, etiquetas = rc.datos(caras_por_persona, ["ana", "beto"], n_aumentos=2,
+                                    rng=np.random.default_rng(0), ajenos=[_cara_sintetica(2)])
+        self.assertEqual(X.shape, (3 * 3, 400))
+        np.testing.assert_array_equal(etiquetas, [0] * 3 + [1] * 3 + [-1] * 3)
+        np.testing.assert_array_equal(Yb[:3], [[1, 0]] * 3)
+        np.testing.assert_array_equal(Yb[6:], np.zeros((3, 2)))
+
+
+class TestValidacion(unittest.TestCase):
+    INTEGRANTES = {"ana": ["a1", "a2"], "beto": ["b1"], "caro": ["c1", "c2"]}
+    AJENOS = {"ajeno": ["x1", "x2"], "ajeno2": ["y1"]}
+
+    def test_separar_reconoce_las_carpetas_de_ajenos(self):
+        self.assertEqual(f4.separar({**self.INTEGRANTES, **self.AJENOS}), (self.INTEGRANTES, self.AJENOS))
+
+    def test_ningun_pliegue_entrena_con_lo_que_prueba(self):
+        casos = f4.pliegues(self.INTEGRANTES, self.AJENOS)
+        self.assertEqual(sum(not c[1] for c in casos), 4)   # ana y caro, dos fotos cada una
+        self.assertEqual([c[0] for c in casos if c[1]], ["ana", "beto", "caro", "ajeno", "ajeno2"])
+        for persona, es_ajeno, integrantes, ajenos, prueba in casos:
+            vistas = [g for fotos in (*integrantes.values(), *ajenos.values()) for g in fotos]
+            self.assertFalse(set(prueba) & set(vistas))
+            self.assertEqual(persona in integrantes, not es_ajeno)
+            self.assertNotIn(persona, ajenos)
+
+
 class TestDecision(unittest.TestCase):
     def test_reconocer_rechaza_si_la_salida_maxima_no_llega_al_umbral(self):
         X, Yb = _patrones_profesor()
@@ -137,6 +166,11 @@ class TestDecision(unittest.TestCase):
         self.assertGreater(u, 0.5)
         self.assertLessEqual(u, 0.8)
         self.assertEqual((tasas["aceptados"], tasas["rechazados"]), (1.0, 1.0))
+
+    def test_una_cara_confundida_con_otro_integrante_no_cuenta_como_aceptada(self):
+        u, tasas = rc.calibrar_umbral([0.9, 0.8, -np.inf, 0.85], [0.3, 0.5])
+        self.assertTrue(0.5 < u <= 0.8)
+        self.assertEqual((tasas["aceptados"], tasas["rechazados"]), (0.75, 1.0))
 
 
 class TestActivacion(unittest.TestCase):

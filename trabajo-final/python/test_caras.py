@@ -69,6 +69,12 @@ class TestFondoYCara(unittest.TestCase):
     def test_detectar_cara_en_una_imagen_vacia_devuelve_none(self):
         self.assertIsNone(caras.detectar_cara(np.full((200, 200, 3), 128, dtype=np.uint8)))
 
+    def test_elige_el_recuadro_mas_confiable_y_no_el_mas_grande(self):
+        recuadros = np.array([[29, 11, 421, 421], [92, 170, 356, 356]])
+        self.assertEqual(caras.elegir_recuadro(recuadros, np.array([2.1, 8.5])), (92, 170, 356, 356))
+        self.assertEqual(caras.elegir_recuadro(recuadros, np.array([[8.5], [2.1]])), (29, 11, 421, 421))
+        self.assertIsNone(caras.elegir_recuadro((), ()))
+
     def test_quitar_fondo_deja_blanco_puro_y_conserva_la_cara(self):
         img, elipse = _imagen_sintetica()
         rect = (30, 20, 140, 200)  # x, y, ancho, alto: contiene la elipse

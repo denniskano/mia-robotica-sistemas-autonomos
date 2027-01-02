@@ -615,6 +615,27 @@ Por indicación del docente, en este recorrido A es home, \((0{,}24;\,0;\,0{,}33
 
 \paragraph{Quién lo activa.} El recorrido solo arranca si el sistema reconoce a un integrante del grupo (figura~\ref{fig:esqcara}). OpenCV detecta la cara de frente, el preprocesado la lleva a una imagen de \(20\times20\) en blanco y negro, y una red con una salida por integrante la clasifica. Si la salida mayor no llega a un umbral, o si no hay una cara de frente, el robot no se mueve y la pieza queda en A.
 
+La red no tiene una salida para «persona ajena». Por eso la entrenamos también con caras de fuera del grupo, con objetivo cero en todas las salidas. La probamos solo con fotos que no vio: para un integrante, se saca una foto y se entrena con el resto; para un desconocido, se entrena sin ninguna foto de esa persona. En la segunda prueba, cada integrante hace también de desconocido (cuadro~\ref{tab:caras}).
+
+\begin{table}[ht]
+\centering
+\caption{Reconocimiento con fotos que la red no vio: 26 fotos de frente de cinco integrantes y 2 de una persona ajena. Umbral de 0,84.}
+\label{tab:caras}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Prueba & Resultado \\
+\midrule
+Elige al integrante correcto & 26 de 26 \\
+Lo elige bien y supera el umbral: el robot se activa & 20 de 26 \\
+Rechaza a un integrante que no estuvo en el entrenamiento & 25 de 26 \\
+Rechaza a la persona ajena que no estuvo en el entrenamiento & 0 de 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El umbral se eligió con esas mismas salidas, así que las tasas son algo optimistas. También ayuda que varias fotos de una misma persona sean de la misma sesión, con luz parecida. La última fila es el punto débil: a un desconocido parecido a un integrante la red lo puede aceptar. Al incluir sus fotos en el entrenamiento lo rechaza, de modo que hacen falta más caras ajenas.
+
 \begin{table}[ht]
 \centering
 \caption{Recorrido A \(\to\) B \(\to\) C sobre la planta nominal con carga, sin ruido.}
@@ -854,6 +875,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
 \item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error. El control está también como diagrama de Simulink, con un PID por articulación y las ganancias a partir del modelo dinámico; falta ejecutarlo en MATLAB.
+\item El reconocimiento de caras elige al integrante correcto en las 26 fotos que no vio, y activa el robot en 20. Rechazar a cualquier desconocido exige entrenar con más caras ajenas.
 \item La cámara simulada ubica la pieza con 0,31~mm de error medio, y la punta llega a 0,33~mm de ella en 50 tareas completas. Es un render: con una cámara real el error sería mayor.
 \item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 73\,\%, parecido al 69\,\% de un control lineal ajustado, y siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%. En el ejercicio de clase, cambiar solo la tabla lleva los estacionamientos correctos del 4,6 al 99,9\,\%.
 \end{itemize}
@@ -959,6 +981,7 @@ Desde la raíz del repositorio:
 \item Recorrido de tres puntos: \texttt{python trabajo-final/python/fase4\_tres\_puntos.py} (unos 6 minutos con 20 procesos).
 \item Tabla de clase: \texttt{python trabajo-final/python/fase4\_tabla\_clase.py} (segundos).
 \item Estacionamiento: \texttt{python trabajo-final/python/fase4\_estacionamiento.py} (hasta cuatro minutos).
+\item Reconocimiento de caras: \texttt{python trabajo-final/python/fase4\_caras.py} (unos 2 minutos; las fotos son privadas y no están en el repositorio).
 \item Visión artificial: \texttt{python trabajo-final/python/fase4\_vision.py} (unos 8 minutos).
 \end{itemize}
 En MATLAB Online se corren siete scripts, como explica \texttt{MANUAL-MATLAB.md}:

@@ -41,17 +41,23 @@ def reducir(img, max_lado=800):
     return cv2.resize(img, (round(ancho * escala), round(alto * escala)), interpolation=cv2.INTER_AREA)
 
 
+def elegir_recuadro(recuadros, confianzas):
+    """Recuadro de mayor confianza; None si no hay. A veces Haar devuelve dos para la misma
+    cara y el mas grande esta corrido: por eso no se elige por tamano."""
+    if len(recuadros) == 0:
+        return None
+    x, y, w, h = recuadros[int(np.argmax(np.ravel(confianzas)))]
+    return int(x), int(y), int(w), int(h)
+
+
 def detectar_cara(img):
-    """Rectangulo (x, y, ancho, alto) de la cara mas grande, o None si no hay."""
+    """Rectangulo (x, y, ancho, alto) de la cara mas confiable, o None si no hay."""
     gris = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
     lado_min = max(24, int(0.1 * min(gris.shape)))
     clasificador = cv2.CascadeClassifier(_CASCADA)
-    caras = clasificador.detectMultiScale(gris, scaleFactor=1.1, minNeighbors=5,
-                                          minSize=(lado_min, lado_min))
-    if len(caras) == 0:
-        return None
-    x, y, w, h = max(caras, key=lambda c: c[2] * c[3])
-    return int(x), int(y), int(w), int(h)
+    recuadros, _, confianzas = clasificador.detectMultiScale3(
+        gris, scaleFactor=1.1, minNeighbors=5, minSize=(lado_min, lado_min), outputRejectLevels=True)
+    return elegir_recuadro(recuadros, confianzas)
 
 
 def rect_cabeza(rect_cara):

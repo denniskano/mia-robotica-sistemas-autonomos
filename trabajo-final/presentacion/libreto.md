@@ -226,6 +226,10 @@ El límite: una red identificada es de su robot y hay que reentrenarla si el rob
 
 Cualquiera del grupo.
 
+**¿Qué pasa si se para alguien que no es del grupo?** La red se entrena también con caras ajenas, con todas las salidas en cero, y si la salida mayor no llega a 0,84 el robot no se mueve. Con cada integrante haciendo de desconocido, rechaza 25 de 26 fotos. No es infalible: la única persona ajena que probamos pasó cuando la red no había visto sus fotos. Se mejora con más caras ajenas.
+
+**¿Por qué rechaza a veces a un integrante?** Por el umbral. En fotos que no vio, la red elige bien las 26, pero solo 20 superan 0,84. Bajarlo aceptaría a más integrantes y también a más desconocidos. Ayuda tener fotos con la luz del lugar.
+
 **¿La cámara es real?** No: es un render con ruido que definimos nosotros, y la cámara, su pose y el ruido son supuestos. Con una cámara real habría distorsión del lente y error de calibración. El resultado mide la cadena imagen, homografía, inversa y control, no una cámara física.
 
 **¿Por qué ese centro de masa y no el del artículo?** Porque el artículo usa dos para el mismo eslabón: 0,447 metros en la inercia y 0,29 en la gravedad. Con los valores de la Tabla 2, el primero cae fuera del eslabón. Usamos uno medido desde la articulación anterior, el único que cae sobre el eslabón y es el mismo en la inercia y en la gravedad. Demostramos que el álgebra es la misma, con diferencia menor que 10 a la menos 15.

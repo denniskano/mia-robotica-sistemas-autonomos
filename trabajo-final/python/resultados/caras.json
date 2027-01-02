@@ -1,50 +1,43 @@
 {
   "integrantes": [
     "adrian",
+    "alex",
     "jack",
     "luis",
     "sebastian"
   ],
   "fotos_de_frente": {
-    "adrian": 2,
-    "jack": 1,
-    "luis": 1,
-    "sebastian": 1
+    "adrian": 6,
+    "alex": 7,
+    "jack": 4,
+    "luis": 6,
+    "sebastian": 3
   },
-  "omitidas": 4,
+  "personas_ajenas": 1,
+  "fotos_ajenas": 2,
+  "omitidas": 19,
   "red": {
     "entradas": 400,
     "ocultas": 40,
     "bias": true,
     "eta": 0.5,
     "iteraciones": 10000,
-    "J_inicial": 68.02738036860802,
-    "J_final": 0.009651663037992798
+    "J_inicial": 310.15728847064156,
+    "J_final": 0.3473144973036236
   },
   "bloque": 20,
   "factor": 0.85,
   "aumentos_por_foto": 20,
-  "acierto_otra_foto_aumentada": {
-    "adrian": 1.0,
-    "jack": 1.0,
-    "luis": 1.0,
-    "sebastian": 1.0
+  "umbral": 0.8389971219255329,
+  "foto_no_vista": {
+    "total": 26,
+    "elige_bien": 26,
+    "aceptadas": 20
   },
-  "otra_foto_real": [
-    {
-      "integrante": "adrian",
-      "foto": "adrian_1.jpg",
-      "elegido": "adrian",
-      "salida_mayor": 0.8076960201669928
-    },
-    {
-      "integrante": "adrian",
-      "foto": "adrian_3.jpg",
-      "elegido": "adrian",
-      "salida_mayor": 0.9606051332312805
-    }
-  ],
-  "umbral": 0.8937707681161495,
-  "aceptados": 0.94,
-  "ajenos_rechazados": 0.9818181818181818
+  "persona_no_vista": {
+    "integrantes_total": 26,
+    "integrantes_rechazados": 25,
+    "ajenos_total": 2,
+    "ajenos_rechazados": 0
+  }
 }

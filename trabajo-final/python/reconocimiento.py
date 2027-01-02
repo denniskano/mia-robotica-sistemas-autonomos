@@ -8,8 +8,8 @@
    persona, el entrenamiento se completa con copias levemente giradas, escaladas,
    corridas y con otra luz de cada foto (aumentos).
 3. Una persona ajena no tiene salida propia: la red igual elige a alguien. Por eso se
-   agrega un umbral: si la salida mayor no lo alcanza, la cara se rechaza y el robot no
-   se mueve.
+   entrena tambien con caras ajenas, con objetivo 0 en todas las salidas, y se agrega un
+   umbral: si la salida mayor no lo alcanza, la cara se rechaza y el robot no se mueve.
 4. Si la cara se reconoce, el robot hace la tarea con el par calculado PID (fase 3).
 """
 
@@ -95,17 +95,21 @@ def vector(gris, bloque=20, factor=0.85):
     return caras.patron(bn).ravel().astype(float)
 
 
-def datos(caras_por_persona, nombres, n_aumentos, rng, bloque=20, factor=0.85):
-    """(X, Yb, etiquetas): cada foto aporta su patron y n_aumentos copias aumentadas."""
+def datos(caras_por_persona, nombres, n_aumentos, rng, bloque=20, factor=0.85, ajenos=()):
+    """(X, Yb, etiquetas): cada foto aporta su patron y n_aumentos copias aumentadas.
+
+    ajenos: caras de personas fuera del grupo; su fila de Yb es toda 0 y su etiqueta, -1."""
     X, etiquetas = [], []
-    for k, nombre in enumerate(nombres):
-        for gris in caras_por_persona[nombre]:
+    grupos = [(k, caras_por_persona[nombre]) for k, nombre in enumerate(nombres)] + [(-1, ajenos)]
+    for k, fotos in grupos:
+        for gris in fotos:
             for i in range(n_aumentos + 1):
                 g = gris if i == 0 else aumentar(gris, rng)
                 X.append(vector(g, bloque, factor))
                 etiquetas.append(k)
     etiquetas = np.array(etiquetas)
-    return np.array(X), np.eye(len(nombres))[etiquetas], etiquetas
+    Yb = (etiquetas[:, None] == np.arange(len(nombres))).astype(float)
+    return np.array(X), Yb, etiquetas
 
 
 def reconocer(red, x, umbral):
@@ -118,7 +122,8 @@ def reconocer(red, x, umbral):
 def calibrar_umbral(conocidos, ajenos):
     """Umbral sobre la salida mayor que maximiza (aceptados + rechazados) / 2.
 
-    conocidos: salida mayor de caras de integrantes; ajenos: de personas fuera del grupo.
+    conocidos: salida mayor de caras de integrantes (-inf si la red eligio a otro: ningun
+    umbral la vuelve un acierto); ajenos: de personas fuera del grupo.
     Entre umbrales igual de buenos elige el punto medio del intervalo."""
     conocidos, ajenos = np.asarray(conocidos, float), np.asarray(ajenos, float)
     candidatos = np.unique(np.concatenate([conocidos, ajenos, [np.inf]]))

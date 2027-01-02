@@ -369,6 +369,28 @@ python trabajo-final/python/fase4_red_robusta.py
 
 Necesita `python/modelos/residuo.npz` y `python/resultados/robustez.json`. Genera el dataset (unos 40 s), entrena y corre 100 robots con dos controladores más los casos fijos: unos 20 minutos en una máquina con pocos núcleos. Escribe `python/modelos/residuo_robusto.npz`, `python/resultados/red_robusta.json` y las figuras `f4_*`.
 
+## Fase 4: reconocimiento de caras
+
+La cara de un integrante activa el recorrido de tres puntos. OpenCV (Haar) detecta la cara de frente, `caras.py` la lleva a 20 × 20 en blanco y negro con los pasos de `mario2.m`, y un MLP de una capa oculta la clasifica. Si hay dos recuadros para la misma cara, se usa el de mayor confianza.
+
+Las fotos van en `fotos-caras/`, que no se sube: una carpeta por persona. Las que empiezan con `ajeno` (`ajeno`, `ajeno2`, ...) son de personas fuera del grupo, **una carpeta por persona**; entran al entrenamiento con todas las salidas en cero.
+
+| Prueba, con fotos que la red no vio | Resultado |
+| --- | --- |
+| Elige al integrante correcto | 26 de 26 |
+| Lo elige bien y supera el umbral (0,84) | 20 de 26 |
+| Rechaza a un integrante que no estuvo en el entrenamiento | 25 de 26 |
+| Rechaza a la persona ajena que no estuvo en el entrenamiento | 0 de 2 |
+
+El umbral se eligió con esas mismas salidas, así que las tasas son algo optimistas. También ayuda que varias fotos de una misma persona sean de la misma sesión, con luz parecida. Solo hay fotos de una persona ajena: con sus fotos en el entrenamiento la red la rechaza, pero a otro desconocido lo puede aceptar.
+
+```powershell
+python trabajo-final/python/fase4_caras.py
+python trabajo-final/python/activar_robot.py FOTO.jpg
+```
+
+El primero tarda unos 2 minutos. Guarda la red en `fotos-caras/modelo_caras.npz`, que también es privada, y las métricas en `python/resultados/caras.json`.
+
 ## Fase 4: recorrido de tres puntos
 
 El temario pide que, al reconocer a un integrante del grupo, el robot haga un pick and place de tres puntos. Por indicación del docente, A es home, (0,24; 0; 0,33) m: el robot recibe ahí la pieza y no hay otro punto. La suelta en B, espera 0,5 s, la vuelve a agarrar, la deja en C = (0,12; −0,32; 0,06) m y regresa. Dura 10 s. B es el mismo de la fase 2. En las fases 1 a 3, A sigue siendo el punto (0,32; 0,18; 0,06) m sobre la mesa.
