@@ -5,7 +5,7 @@ Correr desde la raiz del repositorio (usa varios procesos; tarda unos minutos):
 Necesita modelos/residuo.npz (fase2_identificacion.py). Escribe resultados/tres_puntos.json,
 figuras/f4_tres_puntos_*.png y demo/tres_puntos.mp4 y .gif.
 
-El robot agarra la pieza en A, la suelta en B, la vuelve a agarrar y la deja en C.
+El robot recibe la pieza en A, que es home, la suelta en B, la vuelve a agarrar y la deja en C.
 1. Planta nominal con carga, sin ruido: PD + G, par calculado y par calculado PID. Son los
    numeros que debe imprimir simular_fase4_tres_puntos.m.
 2. Monte Carlo: los mismos 100 robots y el mismo ruido de la fase 3. Un robot tiene exito si
@@ -123,7 +123,7 @@ def figura_recorrido(nominal, tarea, p):
     for nombre in ("A", "B", "C"):
         a = tarea["xyz"][nombre]
         axs[0].plot(a[0], a[1], "kx", ms=8, mew=2)
-        axs[0].annotate(nombre, (a[0], a[1]), xytext=(-14 if nombre == "C" else 8, 4), textcoords="offset points", weight="bold")
+        axs[0].annotate("A = home" if nombre == "A" else nombre, (a[0], a[1]), xytext=(-14 if nombre == "C" else 8, 4), textcoords="offset points", weight="bold")
     axs[0].set(xlabel="x (m)", ylabel="y (m)", title="Recorrido visto desde arriba", aspect="equal",
                xlim=(0.05, 0.5), ylim=(-0.4, 0.25))
     axs[0].legend(fontsize=7, loc="upper left"); axs[0].grid(True, alpha=0.3)

@@ -158,7 +158,7 @@ Voz: Gutierrez. Unos 55 segundos. Señalar A, B y C en la vista desde arriba.
 
 El recorrido completo lo activa una cara. Si el sistema reconoce a un integrante del grupo, el robot arranca. Si es otra persona, no se mueve.
 
-El robot agarra la pieza en A, la suelta en B, la vuelve a agarrar y la deja en C. Son dos pick and place seguidos, en 13 segundos.
+El punto A es el home. El robot recibe ahí la pieza, la suelta en B, la vuelve a agarrar y la deja en C. Son dos pick and place seguidos, en 10 segundos.
 
 A la derecha está el error de la punta. En las zonas grises lleva la pieza. El par calculado, en azul, queda en unos 4 milímetros, porque no conoce el peso de la pieza. El PID no lineal, en verde, lo corrige.
 
@@ -180,7 +180,7 @@ Después la pusimos en un robot con medidas y una cochera con 8 centímetros lib
 
 Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
 
-Hasta aquí la pieza estaba siempre en A. Ahora una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar. Es un render con ruido de píxel y luz distinta en cada imagen.
+Hasta aquí la pieza estaba siempre en un lugar conocido. Ahora una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar. Es un render con ruido de píxel y luz distinta en cada imagen.
 
 Con seis marcadores de posición conocida calculamos la homografía con OpenCV, y así pasamos de píxeles a metros. Detectamos la pieza por su color rojo en HSV y tomamos el centroide. Ese punto entra a la cinemática inversa híbrida y el par calculado PID con la red hace el resto.
 
@@ -196,7 +196,7 @@ Ahora cambiamos al video `trabajo-final/demo/pick_and_place.mp4` y lo reproducim
 
 Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red, cae a 0,06 milímetros de B.
 
-Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 13 segundos: el mismo robot sigue de B a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
+Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 10 segundos: sale de home, que es A, va a B y sigue a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
 
 Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 9 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
 
@@ -240,7 +240,7 @@ Cualquiera del grupo.
 
 **¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`.
 
-**¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. El temario pide tres puntos, pero no da las coordenadas ni dice si la suelta en B: lo elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 21,9 milímetros de A y en un robot real no la agarraría.
+**¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. Así lo confirmó el profesor, que también pidió que A sea el home. Las coordenadas de C las elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 22,4 milímetros de A y en un robot real no la agarraría.
 
 **¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. El resultado se multiplica por 1,5, como en el código de clase. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en 20 grados.
 

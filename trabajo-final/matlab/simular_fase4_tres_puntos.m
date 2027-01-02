@@ -1,6 +1,6 @@
 %% SIMULAR_FASE4_TRES_PUNTOS Recorrido A -> B -> C con PD + G, par calculado y PID no lineal.
 % Correr en la carpeta con las funciones de las fases 1 y 2. Solo MATLAB base.
-% El robot agarra la pieza en A, la suelta en B, la vuelve a agarrar y la deja en C.
+% El robot recibe la pieza en A, que es home, la suelta en B, la vuelve a agarrar y la deja en C.
 % Planta: modelo nominal + carga de 0.04 kg mientras lleva la pieza. Los controladores usan
 % el modelo sin carga. La tabla debe coincidir con la primera de python/fase4_tres_puntos.py.
 % Al final anima el recorrido con el PID. animacion = false la omite.

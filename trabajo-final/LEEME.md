@@ -371,7 +371,7 @@ Necesita `python/modelos/residuo.npz` y `python/resultados/robustez.json`. Gener
 
 ## Fase 4: recorrido de tres puntos
 
-El temario pide que, al reconocer a un integrante del grupo, el robot haga un pick and place de tres puntos. El robot agarra en A, suelta en B, espera 0,5 s, vuelve a agarrar y deja la pieza en C = (0,12; −0,32; 0,06) m. Dura 13 s. Hasta la suelta en B es la tarea de la fase 2, que no cambió.
+El temario pide que, al reconocer a un integrante del grupo, el robot haga un pick and place de tres puntos. Por indicación del docente, A es home, (0,24; 0; 0,33) m: el robot recibe ahí la pieza y no hay otro punto. La suelta en B, espera 0,5 s, la vuelve a agarrar, la deja en C = (0,12; −0,32; 0,06) m y regresa. Dura 10 s. B es el mismo de la fase 2. En las fases 1 a 3, A sigue siendo el punto (0,32; 0,18; 0,06) m sobre la mesa.
 
 - `control.tarea_tres_puntos` define el recorrido. `cargas` lista los intervalos en los que la pinza lleva la pieza, y `errores_suelta` mide el error en cada suelta.
 - `activar_robot.py FOTO` lo dispara: si la red reconoce la cara, el robot va de A a B y a C; si no, no se mueve.
@@ -380,13 +380,13 @@ Monte Carlo con los mismos 100 robots y el mismo ruido de la fase 3. El éxito e
 
 | Controlador | Éxito | Al soltar en B | Al soltar en C | Máx. de la punta |
 | --- | --- | --- | --- | --- |
-| PD + G | 0 % | 25,2 / 46,0 | 35,5 / 54,1 | 99,8 / 111,7 |
-| Par calculado | 0 % | 41,6 / 62,9 | 44,5 / 67,7 | 57,8 / 78,6 |
-| Par calculado + red (IA B) | 21 % | 10,6 / 24,1 | 11,5 / 23,7 | 17,5 / 60,2 |
-| Par calculado PID | **100 %** | 0,74 / 1,30 | 0,77 / 1,31 | 8,9 / 14,2 |
-| PID + red deseada | **100 %** | **0,27 / 0,50** | **0,26 / 0,51** | **1,7 / 3,8** |
+| PD + G | 0 % | 26,4 / 47,4 | 35,5 / 54,1 | 89,2 / 101,4 |
+| Par calculado | 0 % | 41,6 / 62,9 | 44,4 / 67,7 | 57,8 / 78,6 |
+| Par calculado + red (IA B) | 18 % | 11,2 / 31,5 | 12,1 / 28,5 | 17,3 / 60,3 |
+| Par calculado PID | **100 %** | 0,76 / 1,31 | 0,75 / 1,32 | 8,8 / 14,1 |
+| PID + red deseada | **100 %** | **0,26 / 0,51** | **0,26 / 0,51** | **1,8 / 3,7** |
 
-La pinza cierra de forma ideal: toma la pieza aunque la punta no esté justo encima. Sobre la planta real con el encoder, con el PID la punta llega a menos de 1 mm de la pieza; con PD + G llega a 21,9 mm de A, y en un robot real no la agarraría.
+La pinza cierra de forma ideal: toma la pieza aunque la punta no esté justo encima. Sobre la planta real con el encoder, con el PID la punta llega a menos de 1 mm de la pieza; con PD + G llega a 22,4 mm de A, y en un robot real no la agarraría.
 
 ```powershell
 python trabajo-final/python/fase4_tres_puntos.py
@@ -519,8 +519,8 @@ Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `pyt
 - Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. La fase 3 agrega el sensor (encoder de 12 bits, velocidad filtrada, 1 ms de retardo) y mide su efecto.
 - Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
-- Fase 4: el temario no da las coordenadas de los tres puntos ni dice si la pieza se suelta en B. C es una elección nuestra, y suponemos que en B la suelta y la vuelve a agarrar.
-- Fase 4: las medidas del robot móvil y de la cochera son de un robot didáctico elegido por nosotros, porque el temario no las da. La posición se supone medida y no hay deslizamiento. La tabla de inferencia es de diseño propio; si el docente entrega otra, se cambia `_TABLA` en `python/estacionamiento.py` y `tabla` en el script de MATLAB.
+- Fase 4: el temario no da las coordenadas de los tres puntos. El docente indicó que A sea home y que en B se suelte la pieza y se la vuelva a agarrar. C es una elección nuestra. Suponemos que alguien, o un alimentador, entrega la pieza en home.
+- Fase 4: las medidas del robot móvil y de la cochera son de un robot didáctico elegido por nosotros, porque el temario no las da. La posición se supone medida y no hay deslizamiento. Las particiones, el modelo y la ganancia de salida son los del código de clase; las 49 celdas de la tabla son diseño nuestro (`TABLA` en `python/tabla_clase.py`).
 - Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
 ## Informe y presentación

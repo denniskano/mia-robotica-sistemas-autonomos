@@ -32,7 +32,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 | Red en otro robot | 160 mm de error máximo, contra 4,4 mm sin red |
 | Red robusta (40 robots sorteados) | éxito 27 % (sin integral) y 100 % (con integral); mediana al soltar 0,31 mm contra 0,27 mm de la IA B |
 | Muestreo (T límite del PID) | 16 ms, o 6,7 ms con el retardo del sensor; el lazo corre a 1 ms |
-| Tres puntos A → B → C | 13 s; PID y PID + red, 100 % de éxito en B y en C |
+| Tres puntos A (home) → B → C | 10 s; PID y PID + red, 100 % de éxito en B y en C |
 | Cámara simulada | detección 0,31 mm de media; punta al agarre 0,33 mm |
 | Tabla de 7 × 7 en el código de clase | de 4,6 % a 99,9 % bien estacionados, cambiando solo la tabla |
 | Robot móvil con medidas, misma tabla | 73 % al primer intento (69 % el lineal); 100 % con correcciones |
@@ -131,7 +131,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué quínticas: un polinomio de grado 5 tiene seis coeficientes, justo para fijar posición, velocidad y aceleración en los dos extremos. Con aceleración continua no hay saltos de par. Una cúbica deja la aceleración discontinua.
 - Por qué la quíntica es articular y no cartesiana: es más simple, y la altura de paso de 0,22 m da holgura sobre el obstáculo (la punta no baja de 0,213 m en el traslado).
 - El Monte Carlo: 100 robots sorteados alrededor de la planta real (masas e inercias ±10 %, k y c ±20 %, fricción de 0,02 a 0,08 N·m, carga de 0 a 0,08 kg), con encoder de 12 bits, velocidad filtrada a 20 Hz y 1 ms de retardo. Éxito: pieza a menos de 5 mm de B, sin tocar el obstáculo y con saturación de 5 % del tiempo como máximo.
-- Tres puntos: agarra en A, suelta en B, espera 0,5 s, vuelve a agarrar y suelta en C = (0,12; −0,32; 0,06) m. Dura 13 s. En los 100 robots, el PID con la red deja medianas de 0,27 mm en B y 0,26 mm en C.
+- Tres puntos: A es home, por pedido del profesor. Recibe la pieza en A, la suelta en B, espera 0,5 s, la vuelve a agarrar y la suelta en C = (0,12; −0,32; 0,06) m. Dura 10 s. En los 100 robots, el PID con la red deja medianas de 0,26 mm en B y en C.
 - Visión artificial: cámara virtual cenital, seis marcadores, `cv2.findHomography` y umbral HSV. Error de detección 0,31 mm de media (máximo 0,55 mm, 100 piezas); error de la punta al agarre 0,33 mm (50 tareas, 100 % de éxito). Si se calibra en la mesa y no a la altura de la tapa, el paralaje da 12 mm de error.
 
 **Preguntas probables:**

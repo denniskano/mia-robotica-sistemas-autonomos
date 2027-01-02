@@ -611,7 +611,7 @@ Además, con 40 robots la red memoriza lo propio de cada uno. La pérdida de ent
 \subsection{Recorrido de tres puntos activado por la cara}
 \label{sec:trespuntos}
 
-El robot agarra la pieza en A, la suelta en B, espera 0,5~s, la vuelve a agarrar y la deja en C \(=(0{,}12;\,-0{,}32;\,0{,}06)\)~m. Son dos pick and place seguidos. Hasta la suelta en B, el recorrido es el mismo de las secciones anteriores. El cuadro~\ref{tab:trespuntos} y la figura~\ref{fig:trespuntos} muestran el resultado sobre la planta nominal. De B a C también va a \(z=0{,}22\)~m, y todo dura 13~s. Elegimos C dentro del espacio de trabajo y de la región en la que se entrenó la red de la IA B, para no pedirle que extrapole.
+Por indicación del docente, en este recorrido A es home, \((0{,}24;\,0;\,0{,}33)\)~m, y no hay otro punto antes de B. El robot recibe ahí la pieza, la suelta en B, espera 0,5~s, la vuelve a agarrar, la deja en C \(=(0{,}12;\,-0{,}32;\,0{,}06)\)~m y regresa. Son dos pick and place seguidos. B es el mismo de las secciones anteriores. El cuadro~\ref{tab:trespuntos} y la figura~\ref{fig:trespuntos} muestran el resultado sobre la planta nominal. De B a C va a \(z=0{,}22\)~m, y todo dura 10~s. Elegimos C dentro del espacio de trabajo y de la región en la que se entrenó la red de la IA B, para no pedirle que extrapole.
 
 \paragraph{Quién lo activa.} El recorrido solo arranca si el sistema reconoce a un integrante del grupo (figura~\ref{fig:esqcara}). OpenCV detecta la cara de frente, el preprocesado la lleva a una imagen de \(20\times20\) en blanco y negro, y una red con una salida por integrante la clasifica. Si la salida mayor no llega a un umbral, o si no hay una cara de frente, el robot no se mueve y la pieza queda en A.
 
@@ -624,12 +624,12 @@ El robot agarra la pieza en A, la suelta en B, espera 0,5~s, la vuelve a agarrar
 \toprule
 Métrica & PD + G & Par calculado & Par calculado PID \\
 \midrule
-RMSE del error de la punta (mm) & 24,76 & 2,95 & 0,13 \\
-Máx.\ error de la punta (mm) & 64,43 & 4,41 & 0,99 \\
-Error al soltar en B / en C (mm) & 7,23 / 7,78 & 3,32 / 3,13 & 0,07 / 0,07 \\
+RMSE del error de la punta (mm) & 21,55 & 3,18 & 0,17 \\
+Máx.\ error de la punta (mm) & 45,77 & 4,81 & 1,40 \\
+Error al soltar en B / en C (mm) & 7,02 / 7,78 & 3,32 / 3,13 & 0,07 / 0,07 \\
 Máx.\ \(|\tau|\) (N\,m) & 2,56 / 3,13 / 2,93 & 2,68 / 3,14 / 3,11 & 2,67 / 3,14 / 3,09 \\
 Tiempo saturado & 0\,\% & 0\,\% & 0\,\% \\
-Energía (J) & 7,98 & 7,77 & 7,69 \\
+Energía (J) & 5,97 & 5,85 & 5,79 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -647,20 +647,20 @@ Repetimos el Monte Carlo con los mismos 100 robots y el mismo ruido. Ahora el é
 \toprule
 Controlador & Éxito & Al soltar en B & Al soltar en C & Máx.\ de la punta \\
 \midrule
-PD + G & 0\,\% & 25,2 / 46,0 & 35,5 / 54,1 & 99,8 / 111,7 \\
-Par calculado & 0\,\% & 41,6 / 62,9 & 44,5 / 67,7 & 57,8 / 78,6 \\
-Par calculado + red (IA B) & 21\,\% & 10,6 / 24,1 & 11,5 / 23,7 & 17,5 / 60,2 \\
-Par calculado PID & \textbf{100\,\%} & 0,74 / 1,30 & 0,77 / 1,31 & 8,9 / 14,2 \\
-PID + red deseada & \textbf{100\,\%} & \textbf{0,27 / 0,50} & \textbf{0,26 / 0,51} & \textbf{1,7 / 3,8} \\
+PD + G & 0\,\% & 26,4 / 47,4 & 35,5 / 54,1 & 89,2 / 101,4 \\
+Par calculado & 0\,\% & 41,6 / 62,9 & 44,4 / 67,7 & 57,8 / 78,6 \\
+Par calculado + red (IA B) & 18\,\% & 11,2 / 31,5 & 12,1 / 28,5 & 17,3 / 60,3 \\
+Par calculado PID & \textbf{100\,\%} & 0,76 / 1,31 & 0,75 / 1,32 & 8,8 / 14,1 \\
+PID + red deseada & \textbf{100\,\%} & \textbf{0,26 / 0,51} & \textbf{0,26 / 0,51} & \textbf{1,8 / 3,7} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \fig{f4_tres_puntos_montecarlo}{0.95}{Error al soltar en B y en C, y recorridos completos, sobre 100 robots.}{fig:mctrespuntos}
 
-El segundo viaje no acumula error en los controladores con integral: sueltan en C con la misma precisión que en B. En los que no la tienen, el error crece en C. La causa principal es la rigidez mal conocida: C está a 69° del reposo del resorte de la base, contra 29° de B. Lo comprobamos sobre la planta real sin ruido. Con la rigidez exacta, el error de PD + G al soltar casi no crece (de 15,1 a 16,4~mm); con la rigidez equivocada, pasa de 24,7 a 33,6~mm.
+El segundo viaje no acumula error en los controladores con integral: sueltan en C con la misma precisión que en B. En los que no la tienen, el error crece en C. La causa principal es la rigidez mal conocida: C está a 69° del reposo del resorte de la base, contra 29° de B. Lo comprobamos sobre la planta real sin ruido. Con la rigidez exacta, el error de PD + G al soltar crece poco (de 14,1 a 16,4~mm); con la rigidez equivocada, pasa de 26,1 a 33,6~mm.
 
-La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no esté justo sobre ella. Sobre la planta real, el PID llega a 0,8~mm de A y a 0,2~mm de B antes de agarrar, así que el supuesto es razonable. PD + G llega a 21,9 y 35,3~mm: en un robot real no agarraría la pieza.
+La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no esté justo sobre ella. Sobre la planta real, el PID llega a 0,7~mm de A y a 0,2~mm de B antes de agarrar, así que el supuesto es razonable. PD + G llega a 22,4 y 35,8~mm: en un robot real no agarraría la pieza.
 
 \subsection{Estacionamiento del robot móvil con lógica difusa}
 \label{sec:movil}
@@ -898,7 +898,7 @@ Los esquemas son propios. Muestran el brazo (figura~\ref{fig:esqbrazo}), su lazo
 \item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
 \item La cámara (pinhole, 1,0~m de altura, \(f=800\)~px), su pose, el ruido de la imagen, la pieza de 0,04~m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
-\item Recorrido de tres puntos: el temario no da las coordenadas ni dice si la pieza se suelta en B. Elegimos C y suponemos que la suelta y la vuelve a agarrar.
+\item Recorrido de tres puntos: el docente indicó que A sea home y que en B se suelte la pieza y se la vuelva a agarrar. El temario no da las coordenadas: C es una elección nuestra. Suponemos que alguien, o un alimentador, entrega la pieza en home, a 0,33~m de altura.
 \item El robot móvil (\(0{,}40\times0{,}24\)~m, 0,25~m entre ejes, volante de \(\pm30^\circ\), 0,20~m/s) y la cochera (\(0{,}40\times0{,}50\)~m) son medidas de un robot didáctico elegidas por nosotros. El temario no las da.
 \item Las particiones, el modelo y la ganancia de salida del estacionamiento son los del código de clase. Las 49 celdas de la tabla son diseño nuestro.
 \end{itemize}

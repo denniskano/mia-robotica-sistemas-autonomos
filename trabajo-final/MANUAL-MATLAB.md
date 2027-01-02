@@ -362,7 +362,7 @@ El barrido no lineal de este script cubre PD + G y par calculado; el del PID se 
 
 ## 11. El recorrido de tres puntos
 
-`simular_fase4_tres_puntos` hace el recorrido A → B → C con PD + gravedad, par calculado y PID no lineal, y al final anima el robot con el PID.
+`simular_fase4_tres_puntos` hace el recorrido A → B → C (A es home) con PD + gravedad, par calculado y PID no lineal, y al final anima el robot con el PID.
 
 1. Tienen que estar en `final` los diecinueve `.m` de las secciones 3 y 8. Si ya tenías subido `simular_lazo.m`, vuelve a subirlo: cambió.
 2. Sube estos tres, que están en `trabajo-final/matlab/`:
@@ -379,20 +379,20 @@ El barrido no lineal de este script cubre PD + G y par calculado; el del PID se 
    simular_fase4_tres_puntos
    ```
 
-   Son tres simulaciones de 13 000 pasos; puede tardar un par de minutos. Después se abre la animación, que dura 13 s.
+   Son tres simulaciones de 10 000 pasos; puede tardar un par de minutos. Después se abre la animación, que dura 10 s.
 4. La tabla tiene que coincidir con esta, que es la que imprime `python/fase4_tres_puntos.py`. Pueden aparecer diferencias en el cuarto decimal:
 
    ```text
    Metrica                                  PD + G      Par calculado  Par calculado PID
-   RMSE error punta (mm)                   24.7626             2.9500             0.1338
-   Max error punta (mm)                    64.4303             4.4061             0.9854
-   Error al soltar en B (mm)                7.2346             3.3231             0.0663
+   RMSE error punta (mm)                   21.5545             3.1757             0.1695
+   Max error punta (mm)                    45.7654             4.8120             1.3989
+   Error al soltar en B (mm)                7.0241             3.3231             0.0663
    Error al soltar en C (mm)                7.7829             3.1316             0.0652
    Max |tau1| (N m)                         2.5564             2.6752             2.6729
    Max |tau2| (N m)                         3.1344             3.1385             3.1385
    Max |tau3| (N m)                         2.9340             3.1077             3.0916
    Tiempo saturado (%)                      0.0000             0.0000             0.0000
-   Energia (J)                              7.9798             7.7652             7.6900
+   Energia (J)                              5.9694             5.8535             5.7896
    ```
 
 5. Quedan dos figuras en `figuras/`: `f4_tres_puntos_recorrido.png` y `f4_tres_puntos_demo.png`. Bájalas junto con la tabla, como en la sección 6.

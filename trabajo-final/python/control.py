@@ -43,18 +43,20 @@ def tarea_pick_and_place(p, A=None, ik=None):
 def tarea_tres_puntos(p):
     """Tarea de tres puntos A -> B -> C (temario del trabajo final), con dos viajes de la pieza.
 
-    home, sobreA, A (agarra), sobreA, sobreB, B (suelta, espera 0.5 s y vuelve a agarrar),
-    sobreB, sobreC, C (suelta), sobreC, home. Hasta la suelta en B es tarea_pick_and_place.
+    A es home, por indicacion del docente: el robot recibe ahi la pieza y no hay otro punto.
+    A (agarra a los 0.5 s), sobreB, B (suelta, espera 0.5 s y vuelve a agarrar), sobreB, sobreC,
+    C (suelta), sobreC, A. B y sobreB son los de tarea_pick_and_place.
     cargas: intervalos [agarre, suelta) en los que la pinza lleva la pieza; destinos: el punto
     donde la deja en cada uno. t_agarre y t_suelta son el primer agarre y la ultima suelta."""
     ab = tarea_pick_and_place(p)
-    xyz = dict(ab["xyz"], sobreC=np.array([0.12, -0.32, 0.22]), C=np.array([0.12, -0.32, 0.06]))
+    xyz = {"home": ab["xyz"]["home"], "A": ab["xyz"]["home"], "sobreB": ab["xyz"]["sobreB"],
+           "B": ab["xyz"]["B"], "sobreC": np.array([0.12, -0.32, 0.22]), "C": np.array([0.12, -0.32, 0.06])}
     sobre_c, c = (ci.inversa(xyz[k], p, codo=-1, cintura=1) for k in ("sobreC", "C"))
-    q_home, sobre_b, b = ab["puntos"][0], ab["puntos"][4], ab["puntos"][5]
-    puntos = np.vstack([ab["puntos"][:6], b, sobre_b, sobre_c, c, sobre_c, q_home])
-    duraciones = np.array([1.5, 1.0, 1.0, 1.5, 1.0, 0.5, 1.0, 1.5, 1.0, 1.0, 2.0])
+    a, sobre_b, b = ab["puntos"][0], ab["puntos"][4], ab["puntos"][5]
+    puntos = np.array([a, a, sobre_b, b, b, sobre_b, sobre_c, c, sobre_c, a])
+    duraciones = np.array([0.5, 1.5, 1.0, 0.5, 1.0, 1.5, 1.0, 1.0, 2.0])
     t_tramos = np.concatenate([[0.0], np.cumsum(duraciones)])
-    cargas = [(float(t_tramos[2]), float(t_tramos[5])), (float(t_tramos[6]), float(t_tramos[9]))]
+    cargas = [(float(t_tramos[1]), float(t_tramos[3])), (float(t_tramos[4]), float(t_tramos[7]))]
     return dict(ab, xyz=xyz, puntos=puntos, duraciones=duraciones, t_tramos=t_tramos,
                 tf=float(t_tramos[-1]), cargas=cargas, destinos=["B", "C"],
                 t_agarre=cargas[0][0], t_suelta=cargas[-1][1])

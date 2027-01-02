@@ -31,14 +31,16 @@ class _RedPinza:
 
 class TestTarea(unittest.TestCase):
     def test_pasa_por_a_b_y_c_en_los_agarres_y_las_sueltas(self):
-        self.assertEqual(ABC["cargas"], [(2.5, 6.0), (6.5, 10.0)])
-        self.assertAlmostEqual(ABC["tf"], 13.0)
-        for t, nombre in ((2.5, "A"), (6.0, "B"), (6.5, "B"), (10.0, "C")):
+        self.assertEqual(ABC["cargas"], [(0.5, 3.0), (3.5, 7.0)])
+        self.assertAlmostEqual(ABC["tf"], 10.0)
+        for t, nombre in ((0.5, "A"), (3.0, "B"), (3.5, "B"), (7.0, "C")):
             q, qd, _ = ct.referencia(t, ABC)
             np.testing.assert_allclose(dn.punta(q, P), ABC["xyz"][nombre], atol=1e-12)
             np.testing.assert_allclose(qd, 0.0, atol=1e-12)
 
-    def test_empieza_y_termina_en_home_dentro_de_los_limites(self):
+    def test_a_es_home_y_ahi_empieza_y_termina_dentro_de_los_limites(self):
+        np.testing.assert_allclose(ABC["xyz"]["A"], dn.punta(np.deg2rad([0.0, 90.0, -90.0]), P), atol=1e-12)
+        np.testing.assert_allclose(dn.punta(ABC["puntos"][0], P), ABC["xyz"]["A"], atol=1e-12)
         np.testing.assert_allclose(ABC["puntos"][0], ABC["puntos"][-1])
         self.assertTrue(np.all(ABC["puntos"] >= P["limites"][:, 0]))
         self.assertTrue(np.all(ABC["puntos"] <= P["limites"][:, 1]))
@@ -48,14 +50,14 @@ class TestTarea(unittest.TestCase):
         self.assertFalse(rb.dentro_obstaculo(q, ABC, P))
         self.assertGreater(min(dn.punta(qi, P)[2] for qi in q), 0.059)
 
-    def test_la_primera_mitad_es_la_tarea_a_b(self):
-        for t in np.arange(0.0, 6.0, 0.25):
-            np.testing.assert_allclose(ct.referencia(t, ABC)[0], ct.referencia(t, AB)[0], atol=1e-12)
+    def test_baja_a_b_igual_que_la_tarea_a_b(self):
+        for t in np.arange(0.0, 1.0, 0.1):
+            np.testing.assert_allclose(ct.referencia(2.0 + t, ABC)[0], ct.referencia(5.0 + t, AB)[0], atol=1e-12)
 
 
 class TestCarga(unittest.TestCase):
-    CASOS = ((2.4, False), (2.5, True), (5.9, True), (6.0, False), (6.4, False),
-             (6.5, True), (9.9, True), (10.0, False), (12.0, False))
+    CASOS = ((0.4, False), (0.5, True), (2.9, True), (3.0, False), (3.4, False),
+             (3.5, True), (6.9, True), (7.0, False), (9.0, False))
 
     def test_lleva_la_pieza_solo_entre_cada_agarre_y_su_suelta(self):
         planta = idn.planta_en_tarea(P, ABC)
@@ -88,7 +90,7 @@ class TestSueltas(unittest.TestCase):
         t = np.arange(0.0, ABC["tf"] + 1e-9, 0.1)
         q_ref = np.array([ct.referencia(ti, ABC)[0] for ti in t])
         q = q_ref.copy()
-        q[np.isclose(t, 10.0)] += [0.01, 0.0, 0.0]   # solo falla en C
+        q[np.isclose(t, 7.0)] += [0.01, 0.0, 0.0]   # solo falla en C
         en_b, en_c = ct.errores_suelta({"t": t, "q": q, "q_ref": q_ref}, ABC, P)
         self.assertAlmostEqual(en_b, 0.0)
         self.assertAlmostEqual(en_c, 1e3 * 0.01 * np.hypot(0.12, 0.32), places=2)
@@ -108,7 +110,7 @@ class TestSueltas(unittest.TestCase):
         original = ct.errores_suelta
         ct.errores_suelta = lambda *a: [9.0, 0.1]    # falla en B y acierta en C
         try:
-            m = rb.evaluar_corrida("ct_pid", P, ABC, planta, 0.04, G, None, None, ruido=False, dt=4e-3)
+            m = rb.evaluar_corrida("ct_pid", P, ABC, planta, 0.04, G, None, None, ruido=False, dt=2e-3)
         finally:
             ct.errores_suelta = original
         self.assertFalse(m["exito"])
@@ -117,7 +119,7 @@ class TestSueltas(unittest.TestCase):
     def test_distancia_al_agarrar_en_a_y_en_b(self):
         t = np.arange(0.0, ABC["tf"] + 1e-9, 0.1)
         q = np.array([ct.referencia(ti, ABC)[0] for ti in t])
-        q[np.isclose(t, 6.5)] += [0.01, 0.0, 0.0]   # llega corrido al segundo agarre
+        q[np.isclose(t, 3.5)] += [0.01, 0.0, 0.0]   # llega corrido al segundo agarre
         en_a, en_b = f4.distancias_agarre({"t": t, "q": q}, ABC, P)
         self.assertAlmostEqual(en_a, 0.0)
         self.assertAlmostEqual(en_b, 1e3 * 0.01 * np.hypot(0.32, 0.18), places=2)
@@ -127,7 +129,7 @@ class TestPieza(unittest.TestCase):
     def test_reposa_en_a_viaja_reposa_en_b_viaja_y_queda_en_c(self):
         punta = np.array([0.1, 0.2, 0.3])
         en_b, en_c = np.array([0.31, -0.17, 0.06]), np.array([0.11, -0.31, 0.06])
-        for t, donde in ((1.0, ABC["xyz"]["A"]), (3.0, punta), (6.2, en_b), (8.0, punta), (11.0, en_c)):
+        for t, donde in ((0.2, ABC["xyz"]["A"]), (2.0, punta), (3.2, en_b), (5.0, punta), (8.0, en_c)):
             np.testing.assert_allclose(demo.pieza(t, punta, ABC, [en_b, en_c]), donde)
 
 
@@ -144,7 +146,7 @@ class TestCaraActivaTresPuntos(unittest.TestCase):
     def test_ajeno_el_robot_no_se_mueve_y_la_pieza_queda_en_a(self):
         res, tarea = rc.respuesta_robot(None, ABC, P)
         np.testing.assert_array_equal(res["q"], np.tile(ABC["puntos"][0], (len(res["t"]), 1)))
-        for t in (0.0, 3.0, 6.2, 8.0, 13.0):
+        for t in (0.0, 2.0, 3.2, 5.0, 10.0):
             np.testing.assert_allclose(demo.pieza(t, np.zeros(3), tarea, []), ABC["xyz"]["A"])
 
 
