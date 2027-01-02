@@ -6,13 +6,14 @@ de la cochera (0 = derecho, con el frente hacia afuera). Modelo cinematico de Ac
 deslizamiento, con velocidad v (negativa en reversa) y direccion delta:
     x' = -v sin(fi),   y' = v cos(fi),   fi' = v tan(delta) / BATALLA
 
-Dos tablas de inferencia: la direccion sale de (fi, x) con 49 reglas y la velocidad sale de la
+Dos tablas de inferencia: la direccion sale de (fi, x) con las 49 reglas del ejercicio de clase y la velocidad sale de la
 distancia al fondo con 4 reglas. Si al llegar a la boca el robot viene corrido o torcido, sale
 hacia adelante enderezandose y vuelve a intentar.
 """
 
 import numpy as np
 
+import tabla_clase as tc
 from difusa import SistemaMamdani
 
 # Robot (m): supuestos de un robot didactico; el temario no da medidas.
@@ -30,26 +31,14 @@ T_CONTROL = 0.05                            # s, periodo del controlador
 TOL_X, TOL_FI, TOL_Y = 0.03, np.deg2rad(5.0), 0.01
 
 # ---- tablas de inferencia ----
-# x y fi usan los mismos 7 conjuntos, de negativo grande a positivo grande (x > 0: a la derecha).
-CONJUNTOS = ("NG", "NM", "NP", "CE", "PP", "PM", "PG")
-PICOS_X = (-1.00, -0.35, -0.10, 0.0, 0.10, 0.35, 1.00)     # m
-PICOS_FI = np.deg2rad([-90.0, -32.0, -10.0, 0.0, 10.0, 32.0, 90.0])
-CONJ_DELTA = ("NG", "NP", "CE", "PP", "PG")
-PICOS_DELTA = np.deg2rad([-30.0, -15.0, 0.0, 15.0, 30.0])
-# Filas: fi de NG a PG. Columnas: x de NG a PG. En la diagonal de CE el robot ya apunta con el
-# angulo de aproximacion que corresponde a su corrimiento (0, 10 o 32 grados): volante recto.
-# Fuera de la diagonal gira hacia ella, a fondo salvo en las reglas vecinas al objetivo. En las
-# dos esquinas no va recto: con fi cerca de 180 grados se alejaria de la cochera sin limite.
-_TABLA = """
-NG NG NG NG NG NG NP
-NG NG NG NG NG CE PG
-NG NG NG NP CE PG PG
-NG NG NP CE PP PG PG
-NG NG CE PP PG PG PG
-NG CE PG PG PG PG PG
-PP PG PG PG PG PG PG
-"""
-TABLA_DIRECCION = np.array([[CONJ_DELTA.index(c) for c in f.split()] for f in _TABLA.strip().split("\n")])
+# La tabla y las 7 x 7 x 7 particiones son las del ejercicio de clase (tabla_clase.py). Alli el
+# plano esta girado media vuelta: el robot retrocede hacia y = 100, x = 50 es el eje y phi = 90
+# es derecho. Entonces x_clase - 50 = -x (a escala) y phi - 90 = fi.
+ESCALA = BATALLA / tc.BATALLA                # m por unidad de longitud de clase
+PICOS_X = ESCALA * (np.array(tc.PICOS_X) - 50.0)            # m, para -x
+PICOS_FI = np.deg2rad(np.array(tc.PICOS_PHI) - 90.0)
+PICOS_DELTA = np.deg2rad(tc.PICOS_DELTA)
+TABLA_DIRECCION = tc.TABLA                   # filas fi (RB a LB), columnas -x (LE a RI); 0 a 6
 
 CONJ_DIST = ("CERO", "CERCA", "MEDIA", "LEJOS")
 CONJ_VEL = ("PARAR", "LENTO", "MEDIO", "RAPIDO")
@@ -57,19 +46,15 @@ PICOS_DIST = (0.0, 0.10, 0.40, 1.0)                        # m, hasta Y_META
 PICOS_VEL = (0.0, 0.06, 0.12, 0.20)                        # m/s
 TABLA_VELOCIDAD = np.arange(4)                             # cuanto mas lejos, mas rapido
 
-# Dos picos sin regla en +-45 grados completan los triangulos de NG y PG: con el triangulo cortado
-# en 30 grados el centroide no llegaria nunca al tope de la direccion.
-_EXTRA = np.deg2rad(45.0)
-SALIDA_DELTA = np.array([-_EXTRA, *PICOS_DELTA, _EXTRA])
-DIRECCION = SistemaMamdani([PICOS_FI, PICOS_X], TABLA_DIRECCION + 1, SALIDA_DELTA)
+DIRECCION = SistemaMamdani([PICOS_FI, PICOS_X], TABLA_DIRECCION, PICOS_DELTA)
 # El universo de salida es simetrico alrededor de cero para que PARAR tenga centroide cero.
 VELOCIDAD = SistemaMamdani([PICOS_DIST], TABLA_VELOCIDAD + 3,
                            [-v for v in PICOS_VEL[:0:-1]] + list(PICOS_VEL))
 
 
-def direccion_difusa(x, fi):
+def direccion_difusa(x, fi, sistema=DIRECCION):
     """Angulo de direccion (rad) en reversa segun la tabla de 49 reglas."""
-    return float(np.clip(DIRECCION.inferir(fi, x), -DELTA_MAX, DELTA_MAX))
+    return float(np.clip(tc.GANANCIA * sistema.inferir(fi, -x), -DELTA_MAX, DELTA_MAX))
 
 
 def velocidad_difusa(distancia):
@@ -78,7 +63,7 @@ def velocidad_difusa(distancia):
 
 
 # Control lineal saturado, para comparar: la mejor de 30 combinaciones de ganancias probadas con
-# las mismas posiciones iniciales con las que se ajustaron los picos de la tabla.
+# las mismas posiciones iniciales de ajuste (semilla 6), distintas de las evaluadas.
 GANANCIA_X, GANANCIA_FI = 3.0, 1.5           # rad/m, rad/rad
 
 

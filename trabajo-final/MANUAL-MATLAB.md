@@ -401,33 +401,58 @@ El barrido no lineal de este script cubre PD + G y par calculado; el del PID se 
 
 ## 12. El estacionamiento del robot móvil (lógica difusa)
 
-`simular_fase4_estacionamiento` estaciona el robot móvil con la tabla de inferencia. Es un solo archivo: no necesita los demás `.m` ni el Fuzzy Logic Toolbox.
+Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el Fuzzy Logic Toolbox. Usan la misma tabla de 7 × 7, con salidas de 0 a 6.
 
-1. Sube `simular_fase4_estacionamiento.m`, que está en `trabajo-final/matlab/`, a la carpeta `final`.
-2. Ejecuta:
+1. Sube `simular_fase4_tabla_clase.m` y `simular_fase4_estacionamiento.m`, que están en `trabajo-final/matlab/`, a la carpeta `final`.
+2. Ejecuta el ejercicio de clase:
+
+   ```matlab
+   simular_fase4_tabla_clase
+   ```
+
+   Tiene que imprimir:
+
+   ```text
+   Inferencia en x = 60, phi = 80 grados
+     SI phi es RV Y x es RC ENTONCES delta es 0 NB   (fuerza 0.372)
+     SI phi es VE Y x es RC ENTONCES delta es 1 NM   (fuerza 0.500)
+     delta = -41.94 grados
+
+       x0     y0   phi0   meta      error x      error phi
+       20     20      0     50      -0.4266         2.0000
+       80     30    200     50       0.4669        -2.0000
+       30     20    270     50       0.1894        -2.0000
+       70     20     90     50      -0.5638         2.0000
+
+   Figura guardada en figuras/f4_tabla_clase.png
+   ```
+
+3. Ejecuta el robot con medidas, choques y correcciones:
 
    ```matlab
    simular_fase4_estacionamiento
    ```
 
-3. Tiene que imprimir lo que sigue. Los números salen de la versión en Python; si la última cifra de una columna cambia en una unidad, es redondeo.
+   Tiene que imprimir:
 
    ```text
    Inferencia en x = 0.20 m, fi = -20 grados
-     SI fi es NM Y x es PP ENTONCES delta es NG   (fuerza 0.455)
-     SI fi es NM Y x es PM ENTONCES delta es CE   (fuerza 0.400)
-     SI fi es NP Y x es PP ENTONCES delta es CE   (fuerza 0.545)
-     SI fi es NP Y x es PM ENTONCES delta es PG   (fuerza 0.400)
-     centroide: delta = -0.88 grados
+     SI fi es RV Y -x es LEC ENTONCES delta es 5 PM   (fuerza 0.133)
+     SI fi es RV Y -x es LC ENTONCES delta es 2 NS   (fuerza 0.851)
+     SI fi es VE Y -x es LEC ENTONCES delta es 6 PB   (fuerza 0.133)
+     SI fi es VE Y -x es LC ENTONCES delta es 5 PM   (fuerza 0.149)
+     centroide: delta = 20.00 grados
 
    Inicio                    Exito   Choque  Correcciones   Tiempo (s)   Error x (mm)
-   x = 1.0, fi = 0               1        0             1        36.75         0.9159
-   x = -1.2, fi = -120           1        0             1        46.15         2.2275
-   x = 0.6, muy cerca            1        0             2        47.80         1.1476
-   de frente a la cochera        1        0             1        41.35         1.9303
+   x = 1.0, fi = 0               1        0             0        19.65         1.9623
+   x = -1.2, fi = -120           1        0             1        49.15         1.7683
+   x = 0.6, muy cerca            1        0             1        30.60         3.1415
+   de frente a la cochera        1        0             0        23.75         5.7015
 
    Figuras guardadas en figuras/
    ```
 
-4. Las figuras quedan en `figuras/`: `f4_estacionamiento.png` (las cuatro maniobras: azul en reversa, naranja hacia adelante) y `f4_superficie_difusa.png` (el ángulo del volante para cada posición y orientación).
-5. Para probar otra posición inicial, cambia una fila de `inicios`: x, y en metros y el ángulo en radianes. Para probar otra tabla, cambia las celdas de `tabla`.
+   Los números salen de la versión en Python; si la última cifra de una columna cambia en una unidad, es redondeo.
+
+4. Las figuras quedan en `figuras/`: `f4_tabla_clase.png` (particiones y maniobras del ejercicio de clase), `f4_estacionamiento.png` (azul en reversa, naranja hacia adelante) y `f4_superficie_difusa.png` (el ángulo del volante para cada posición y orientación).
+5. Para probar otra posición inicial, cambia una fila de `inicios`: x, y en metros y el ángulo en radianes. Para probar otra tabla, cambia las celdas de `tabla` (números de 0 a 6).

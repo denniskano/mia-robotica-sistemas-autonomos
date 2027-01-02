@@ -3,7 +3,7 @@
   paso/.style={draw,rounded corners=2pt,align=center,minimum height=1.5cm,text width=2.5cm,fill=blue!6}]
   \node[paso] (med) at (0,0) {Medición\\\(x,\ y,\ \varphi\)\\cada 50 ms};
   \node[paso] (fuz) at (3.4,0) {Fusificación: 7 conjuntos para \(x\) y 7 para \(\varphi\)};
-  \node[paso] (reg) at (6.8,0) {Tabla de inferencia: 49 reglas\\(mínimo)};
+  \node[paso] (reg) at (6.8,0) {Tabla de \(7\times7\): 49 reglas, salida de 0 a 6 (mínimo)};
   \node[paso] (agr) at (10.2,0) {Unión de las salidas recortadas\\(máximo)};
   \node[paso] (cen) at (13.6,0) {Centroide:\\ángulo \(\delta\)\\del volante};
   \node[paso,fill=orange!15] (rob) at (13.6,-2.7) {Robot móvil\\(modelo de Ackermann)};

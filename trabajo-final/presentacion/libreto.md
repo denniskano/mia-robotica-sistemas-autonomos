@@ -166,15 +166,15 @@ Lo repetimos con los 100 robots distintos. Con el PID, los 100 sueltan a menos d
 
 ## 17. Robot móvil: estacionar con una tabla de inferencia
 
-Voz: Koc. Unos 60 segundos. Señalar la diagonal gris de la tabla y después el 100 por ciento.
+Voz: Koc. Unos 60 segundos. Señalar la celda 3 del centro de la tabla y después el 100 por ciento.
 
-El temario pide estacionar un robot móvil con una tabla de inferencia. El robot entra en reversa a una cochera con 8 centímetros libres a cada lado.
+El temario pide estacionar un robot móvil con una tabla de inferencia. La nuestra es de siete por siete, con las particiones del código de clase. Las filas dicen cuánto está girado el robot y las columnas, cuánto está corrido.
 
-La tabla responde a dos preguntas: cuánto está corrido y cuánto está girado. Son siete conjuntos por siete, 49 reglas. En la diagonal el robot ya apunta bien y el volante va recto. A cada lado gira para volver a esa diagonal.
+Cada celda es una de siete salidas, de cero a seis. El tres del centro es volante recto: el robot ya está centrado y derecho. El cero es giro a fondo a un lado y el seis, a fondo al otro. Cerca del centro los giros son suaves.
 
-Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacionó desde las 300 posiciones que probamos, también con ruido. Al primer intento entra el 54 por ciento, y casi siempre si empieza a 2,25 metros o más: de cerca le falta espacio para girar.
+En el código de clase cambiamos solo la tabla. Con la de partida, el robot queda bien estacionado menos del 5 por ciento de las veces. Con la nuestra, el 99,9 por ciento de mil posiciones al azar.
 
-Un control lineal bien ajustado llega al 69 por ciento al primer intento. Pero desde el doble de distancia baja al 72 por ciento aun con correcciones, porque da vueltas en círculo. La tabla sigue en 100.
+Después la pusimos en un robot con medidas y una cochera con 8 centímetros libres a cada lado. Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacionó desde las 300 posiciones que probamos, también con ruido.
 
 ## 18. Visión artificial: la cámara encuentra la pieza
 
@@ -198,7 +198,7 @@ Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red
 
 Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 13 segundos: el mismo robot sigue de B a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
 
-Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 13 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
+Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 9 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
 
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB está `simular_fase4_tres_puntos` (sección 11).
 
@@ -242,10 +242,10 @@ Cualquiera del grupo.
 
 **¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. El temario pide tres puntos, pero no da las coordenadas ni dice si la suelta en B: lo elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 21,9 milímetros de A y en un robot real no la agarraría.
 
-**¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en menos 0,9 grados, casi recto.
+**¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. El resultado se multiplica por 1,5, como en el código de clase. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en 20 grados.
 
-**¿Por qué lógica difusa si el lineal acierta más?** El lineal acierta más solo en el rango en que lo ajustamos: 69 contra 54 al primer intento, y así lo informamos. Desde el doble de distancia la tabla estaciona el 100 por ciento y el lineal el 72, porque los conjuntos extremos saturan y el robot siempre apunta a la cochera. Además, cada regla se entiende y se corrige por separado. Donde la tabla afloja es con el doble de ruido y 4 grados de descalibración: 91 por ciento, sin choques.
+**¿Por qué lógica difusa y no un control lineal?** Al primer intento empatan: 73 contra 69 por ciento. La tabla gana en dos casos. Desde el doble de distancia estaciona el 100 por ciento y el lineal el 72, porque da vueltas en círculo. Y con el volante descalibrado queda a 3 milímetros del eje, contra 12 del lineal. Si todo es ideal, el lineal queda un poco más centrado. Además, cada regla se entiende y se corrige por separado.
 
-**¿De dónde sale la tabla?** Es de diseño propio, con el planteo clásico de estacionar un vehículo en reversa que estudiaron Kong y Kosko en 1992. Los picos los ajustamos en simulación, con posiciones distintas de las que usamos para evaluar.
+**¿De dónde sale la tabla?** Las particiones y el modelo son los del código de clase. Las 49 celdas son nuestras: partimos de la tabla clásica de franjas diagonales y una búsqueda cambió de a una celda, con su simétrica, mientras bajara el error final. Buscamos con 250 posiciones y evaluamos con otras 1000.
 
 **¿Qué supuestos hicieron?** El paper no da la gravedad, los motores, el reposo de los resortes ni las unidades de k y c. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables, no datos del artículo. La planta real de la IA B es un escenario elegido, no una medición.

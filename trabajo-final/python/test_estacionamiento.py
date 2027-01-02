@@ -10,6 +10,7 @@ import numpy as np
 
 import difusa as df
 import estacionamiento as es
+import tabla_clase as tc
 
 
 class TestMotorDifuso(unittest.TestCase):
@@ -48,19 +49,22 @@ class TestMotorDifuso(unittest.TestCase):
 
 
 class TestTabla(unittest.TestCase):
-    def test_49_reglas_antisimetricas_y_monotonas(self):
+    def test_49_reglas_con_las_7_salidas_antisimetricas_y_monotonas(self):
         t = es.TABLA_DIRECCION
         self.assertEqual(t.shape, (7, 7))
-        np.testing.assert_array_equal(t, 4 - t[::-1, ::-1])      # izquierda y derecha son espejo
-        self.assertTrue(np.all(np.diff(t, axis=0) >= 0) and np.all(np.diff(t, axis=1) >= 0))
-        # Diagonal: volante recto, salvo las dos esquinas, que siguen girando hacia la cochera.
-        np.testing.assert_array_equal(np.diag(t[:, ::-1]), [1, 2, 2, 2, 2, 2, 3])
+        self.assertEqual(sorted(set(t.ravel())), list(range(7)))
+        np.testing.assert_array_equal(t, 6 - t[::-1, ::-1])      # izquierda y derecha son espejo
+        self.assertTrue(np.all(np.diff(t, axis=0) >= 0) and np.all(np.diff(t, axis=1) <= 0))
+        self.assertEqual(t[3, 3], 3)                             # en el objetivo, volante recto
 
-    def test_en_los_picos_la_salida_es_la_de_la_celda(self):
+    def test_en_los_picos_la_salida_es_el_centroide_de_la_celda(self):
+        picos = np.rad2deg(es.PICOS_DELTA)
+        limites = np.r_[picos[0], picos, picos[-1]]
         for i, fi in enumerate(es.PICOS_FI):
-            for j, x in enumerate(es.PICOS_X):
-                esperado = es.PICOS_DELTA[es.TABLA_DIRECCION[i, j]]
-                self.assertAlmostEqual(es.direccion_difusa(x, fi), esperado, places=9)
+            for j, x in enumerate(-es.PICOS_X):
+                k = es.TABLA_DIRECCION[i, j]                     # centroide: media de los vertices
+                esperado = np.clip(1.5 * limites[k:k + 3].mean(), -30, 30)
+                self.assertAlmostEqual(np.rad2deg(es.direccion_difusa(x, fi)), esperado, delta=0.15)
 
     def test_direccion_nula_en_el_objetivo_y_antisimetrica(self):
         self.assertAlmostEqual(es.direccion_difusa(0.0, 0.0), 0.0, places=12)
@@ -72,6 +76,35 @@ class TestTabla(unittest.TestCase):
         v = [es.velocidad_difusa(d) for d in (0.0, 0.1, 0.3, 1.0, 3.0)]
         self.assertAlmostEqual(v[0], 0.0, places=12)
         self.assertTrue(np.all(np.diff(v) >= -1e-12) and v[-1] > 0.1)
+
+
+class TestEjercicioDeClase(unittest.TestCase):
+    def test_el_marco_de_clase_es_el_nuestro_girado_media_vuelta(self):
+        # Mismo movimiento: x_clase - 50 = -x / escala, y_clase = 100 - y / escala, phi = fi + 90.
+        e, delta = np.array([0.3, 1.5, 0.4]), 0.2
+        n = es.avanzar(e, delta, -tc.R * es.ESCALA, 1.0)
+        phi = e[2] + np.pi / 2 - tc.R / tc.BATALLA * np.tan(delta)
+        self.assertAlmostEqual(n[2] + np.pi / 2, phi, places=12)
+        self.assertAlmostEqual(-(n[0] - e[0]) / es.ESCALA, tc.R * np.cos(phi), places=2)
+        self.assertAlmostEqual(-(n[1] - e[1]) / es.ESCALA, tc.R * np.sin(phi), places=2)
+
+    def test_particiones_cubren_todo_el_rango(self):
+        self.assertTrue(np.all(tc.pertenencias_x(np.linspace(0, 100, 501)).max(axis=0) > 0))
+        self.assertTrue(np.all(tc.pertenencias_phi(np.linspace(-90, 270, 721)).max(axis=0) > 0))
+        self.assertTrue(np.all(tc.pertenencias_delta(np.linspace(-50, 50, 501)).max(axis=0) > 0))
+
+    def test_inferencia_a_mano(self):
+        # En x = 50, phi = 90 solo actua la regla central: volante recto.
+        self.assertAlmostEqual(tc.inferir(50, 90, tc.TABLA)[0], 0.0, places=9)
+        # En x = 70, phi = 90 solo actua (VE, RIC) -> 0 (NB): recorte pleno en [-50, 50].
+        u = np.linspace(-50, 50, 1001)
+        mu = np.clip((-15 - u) / 45, 0, 1)
+        self.assertAlmostEqual(tc.inferir(70, 90, tc.TABLA)[0], max(1.5 * (u @ mu) / mu.sum(), -50), places=6)
+
+    def test_la_tabla_disenada_estaciona_y_la_inicial_no(self):
+        inicios = tc.inicios_al_azar(60, 3)
+        self.assertGreater(tc.estacionar(inicios, tc.TABLA, 0.5)[1]["exito"].mean(), 0.95)
+        self.assertLess(tc.estacionar(inicios, tc.TABLA_INICIAL, 0.5)[1]["exito"].mean(), 0.2)
 
 
 class TestRobotMovil(unittest.TestCase):

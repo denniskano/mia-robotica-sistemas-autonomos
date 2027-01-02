@@ -675,9 +675,34 @@ El volante llega a \(\pm30^\circ\), de modo que el radio mínimo de giro es \(L/
 
 \subsubsection{Tabla de inferencia}
 
-La dirección sale de dos preguntas: cuánto está corrido el robot (\(x\)) y cuánto está girado (\(\varphi\)). Cada variable usa siete conjuntos triangulares, de negativo grande (NG) a positivo grande (PG), con CE para cero (figura~\ref{fig:difconj}). La tabla tiene \(7\times7=49\) reglas (figura~\ref{fig:diftabla}). La diagonal lleva CE: ahí el robot ya apunta con el ángulo que conviene a su corrimiento, y el volante va recto. A un lado de la diagonal gira a la izquierda y al otro a la derecha. En las dos esquinas la regla no es CE, porque un robot muy corrido y mirando hacia la cochera se alejaría sin límite. Una segunda tabla, de cuatro reglas, baja la rapidez de 0,20~m/s a cero según la distancia que falta.
+La dirección sale de dos preguntas: cuánto está corrido el robot (\(x\)) y cuánto está girado (\(\varphi\)). La tabla es de \(7\times7\): siete particiones de la posición, siete del ángulo y siete de la salida, numeradas de 0 a 6. Usamos las particiones del ejercicio de clase, que se ven en la figura~\ref{fig:difconj} llevadas a la escala de nuestro robot. La salida va de NB (0, giro a fondo a un lado) a PB (6, a fondo al otro), y 3 es el volante recto.
 
-\fig{f4_difusa_conjuntos}{0.95}{Funciones de pertenencia de las entradas y de la salida. Los conjuntos se juntan cerca de cero, donde hace falta precisión.}{fig:difconj}
+La celda central es el objetivo: robot centrado y derecho, volante recto. La tabla es simétrica, porque izquierda y derecha son espejo, y monótona: al recorrer una fila o una columna los valores solo suben o solo bajan. Cerca del centro los giros son suaves; lejos, a fondo. Para llenarla partimos de la tabla clásica de franjas diagonales y una búsqueda cambió de a una celda, con su simétrica, mientras bajara el error final desde 250 posiciones iniciales.
+
+\paragraph{Ejercicio de clase.} El código del curso trae una base de reglas de partida. Dejamos igual sus particiones, su modelo y su salida, y cambiamos solo la tabla. La figura~\ref{fig:tablaclase} y la tabla~\ref{tab:tablaclase} comparan las dos sobre 1000 posiciones al azar, distintas de las 250 de la búsqueda. Contamos como bien estacionado al robot que termina a menos de 1,5 unidades de la meta, con un ancho de 6, y a menos de \(5^\circ\).
+
+\begin{table}[htbp]
+\centering
+\caption{Ejercicio de clase: 1000 posiciones iniciales. Errores como mediana / percentil 95.}
+\label{tab:tablaclase}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tabla & Llega al fondo & Bien estacionado & Error de \(x\) & Error de \(\varphi\) \\
+\midrule
+De partida & 75,8\,\% & 4,6\,\% & 5,08 / 16,75 & \(21{,}3^\circ\) / \(53{,}0^\circ\) \\
+Diseñada & \textbf{100\,\%} & \textbf{99,9\,\%} & \textbf{0,29 / 1,05} & \(2{,}0^\circ\) / \(2{,}0^\circ\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los \(2^\circ\) que quedan son de las particiones: entre \(88^\circ\) y \(92^\circ\) solo actúa el conjunto VE, y el volante va recto.
+
+\fig{f4_tabla_clase}{1}{Ejercicio de clase. Izquierda: tabla diseñada, de 0 a 6. Centro y derecha: las mismas cuatro maniobras con la tabla de partida y con la diseñada.}{fig:tablaclase}
+
+\paragraph{Robot con medidas.} El robot de la cochera usa la misma tabla. En el ejercicio de clase el plano está girado media vuelta, así que la columna es \(-x\); las distancias se escalan con la distancia entre ejes, que allí vale 12. Una segunda tabla, de cuatro reglas, baja la rapidez de 0,20~m/s a cero según la distancia que falta.
+
+\fig{f4_difusa_conjuntos}{0.95}{Funciones de pertenencia de las entradas y de la salida, a la escala del robot. Los conjuntos se juntan cerca de cero, donde hace falta precisión.}{fig:difconj}
 
 \fig{f4_difusa_tabla}{0.98}{Izquierda: tabla de inferencia de la dirección, con el pico de cada conjunto. Derecha: ángulo del volante que resulta para cada posición y orientación.}{fig:diftabla}
 
@@ -685,16 +710,16 @@ La inferencia es la de Mamdani: el «y» es el mínimo, las reglas se unen con e
 \begin{center}
 \begin{tabular}{@{}llll@{}}
 \toprule
-Si \(\varphi\) es & y \(x\) es & entonces \(\delta\) es & Fuerza \\
+Si \(\varphi\) es & y \(-x\) es & entonces \(\delta\) es & Fuerza \\
 \midrule
-NM (0,455) & PP (0,600) & NG & 0,455 \\
-NM (0,455) & PM (0,400) & CE & 0,400 \\
-NP (0,545) & PP (0,600) & CE & 0,545 \\
-NP (0,545) & PM (0,400) & PG & 0,400 \\
+RV (0,851) & LEC (0,133) & 5 (PM) & 0,133 \\
+RV (0,851) & LC (0,867) & 2 (NS) & 0,851 \\
+VE (0,149) & LEC (0,133) & 6 (PB) & 0,133 \\
+VE (0,149) & LC (0,867) & 5 (PM) & 0,149 \\
 \bottomrule
 \end{tabular}
 \end{center}
-El centroide da \(\delta=-0{,}9^\circ\): el robot ya está casi en la dirección de aproximación y el volante queda casi recto.
+El centroide, multiplicado por la ganancia 1,5 del ejercicio de clase, da \(\delta=20{,}0^\circ\). La regla más fuerte pide un giro leve a un lado, pero los conjuntos PM y PB son mucho más anchos y llevan el centroide al otro.
 
 Si el robot llega a la boca corrido más de 5~cm o girado más de \(10^\circ\), no entra: sale hacia adelante mientras se endereza y vuelve a intentar (figura~\ref{fig:movtray}), como haría un conductor.
 
@@ -702,7 +727,7 @@ Si el robot llega a la boca corrido más de 5~cm o girado más de \(10^\circ\), 
 
 \subsubsection{Evaluación}
 
-Probamos 300 posiciones iniciales al azar, con \(x\) entre \(\pm1{,}5\)~m, \(y\) entre 1 y 2,5~m y cualquier orientación. Para tener contra qué comparar usamos un control lineal saturado, \(\delta=3x+1{,}5\varphi\) (en radianes y metros), el mejor de 30 combinaciones de ganancias. Los picos de la tabla y las ganancias del lineal se ajustaron con otras posiciones, distintas de las 300 de la evaluación. La tercera condición agrega ruido de medición (1~cm y \(1^\circ\)) y un volante descalibrado en \(2^\circ\). La tabla~\ref{tab:movil} y la figura~\ref{fig:movmc} resumen los resultados.
+Probamos 300 posiciones iniciales al azar, con \(x\) entre \(\pm1{,}5\)~m, \(y\) entre 1 y 2,5~m y cualquier orientación. Para tener contra qué comparar usamos un control lineal saturado, \(\delta=3x+1{,}5\varphi\) (en radianes y metros), el mejor de 30 combinaciones de ganancias. Las ganancias del lineal se ajustaron con otras posiciones, y la tabla, en el ejercicio de clase. La tercera condición agrega ruido de medición (1~cm y \(1^\circ\)) y un volante descalibrado en \(2^\circ\). La tabla~\ref{tab:movil} y la figura~\ref{fig:movmc} resumen los resultados.
 
 \begin{table}[htbp]
 \centering
@@ -713,9 +738,9 @@ Probamos 300 posiciones iniciales al azar, con \(x\) entre \(\pm1{,}5\)~m, \(y\)
 \toprule
 Control & Condición & Éxito & Choques & Correcciones & Error (mm) & Tiempo (s) \\
 \midrule
-Tabla difusa & Primer intento & 54\,\% & 137 & -- & 2,9 / 22,9 & 21 / 30 \\
- & Con correcciones & \textbf{100\,\%} & 0 & 1,01 & 2,0 / 6,5 & 37 / 63 \\
- & Con ruido y sesgo & \textbf{100\,\%} & 0 & 1,45 & 12,4 / 15,8 & 41 / 80 \\
+Tabla difusa & Primer intento & 73\,\% & 81 & -- & 3,3 / 18,3 & 22 / 41 \\
+ & Con correcciones & \textbf{100\,\%} & 0 & 0,47 & 2,8 / 7,6 & 33 / 50 \\
+ & Con ruido y sesgo & \textbf{100\,\%} & 0 & 0,55 & 3,3 / 9,3 & 32 / 52 \\
 \midrule
 Lineal saturado & Primer intento & 69\,\% & 93 & -- & 1,4 / 8,2 & 22 / 32 \\
  & Con correcciones & \textbf{100\,\%} & 0 & 0,57 & 0,9 / 2,2 & 31 / 54 \\
@@ -727,12 +752,13 @@ Lineal saturado & Primer intento & 69\,\% & 93 & -- & 1,4 / 8,2 & 22 / 32 \\
 \fig{f4_estacionamiento_montecarlo}{1}{Izquierda: éxito de los dos controles. Centro: efecto de borrar reglas al azar, con correcciones y 100 maniobras por punto. Derecha: dónde tiene que empezar el robot para entrar al primer intento.}{fig:movmc}
 
 \begin{enumerate}
-\item \textbf{La tabla con correcciones estaciona desde todas las posiciones probadas}, incluso con ruido y con el volante descalibrado: 300 de 300, sin choques y con cuatro correcciones como máximo.
-\item \textbf{Al primer intento lo que falta es espacio.} Desde \(y\ge2{,}25\)~m el éxito es del 99\,\%; desde \(y\le1{,}25\)~m, del 14\,\%. Con un radio de giro de 0,43~m, de cerca no alcanza el recorrido para alinearse.
-\item \textbf{Dentro del rango en que se ajustó, el control lineal es mejor}: 69 contra 54\,\% al primer intento y cerca de la mitad de correcciones.
-\item \textbf{Fuera de ese rango, la tabla es mejor.} Con el doble de distancia (\(|x|\le3\)~m, \(y\le4\)~m) la tabla estaciona el 100\,\% y el lineal el 72\,\%, siempre con correcciones. Muy corrido, el lineal pide un ángulo de aproximación cada vez mayor y el robot gira en círculos. En la tabla los conjuntos extremos saturan, y ese ángulo nunca pasa de unos \(75^\circ\). Al lineal habría que agregarle ese límite a mano.
-\item \textbf{El límite de la tabla es el error de los sensores y del volante.} Con el doble de ruido y \(4^\circ\) de descalibración el éxito baja al 91\,\%, contra el 100\,\% del lineal. No choca, pero agota las seis correcciones y queda corrido unos milímetros más que los 3~cm admitidos.
-\item \textbf{La tabla tolera pocas reglas faltantes.} Sin 5 de las 49 el éxito baja al 92\,\%, y sin 20, al 48\,\%. No repetimos la tolerancia que reportan Kong y Kosko (1992). En nuestra partición solo se activan hasta cuatro reglas a la vez, así que cada una pesa mucho.
+\item \textbf{La tabla con correcciones estaciona desde todas las posiciones probadas}, incluso con ruido y con el volante descalibrado: 300 de 300, sin choques y con dos correcciones como máximo.
+\item \textbf{Al primer intento lo que falta es espacio.} Desde \(y\ge2{,}25\)~m el éxito es del 100\,\%; desde \(y\le1{,}25\)~m, del 30\,\%. Con un radio de giro de 0,43~m, de cerca no alcanza el recorrido para alinearse.
+\item \textbf{Al primer intento empata con el control lineal}: 73 contra 69\,\%, una diferencia que 300 posiciones no alcanzan a separar. Si todo es ideal, el lineal queda más centrado.
+\item \textbf{Con el volante descalibrado la tabla queda más centrada}: 3,3~mm de mediana contra 11,6~mm. Cerca del eje su ángulo cambia rápido con el error, y eso compensa el sesgo.
+\item \textbf{Desde más lejos la tabla es mejor.} Con el doble de distancia (\(|x|\le3\)~m, \(y\le4\)~m) la tabla estaciona el 100\,\% y el lineal el 72\,\%, siempre con correcciones. Muy corrido, el lineal pide un ángulo de aproximación cada vez mayor y el robot gira en círculos.
+\item \textbf{También aguanta el doble de error.} Con el doble de ruido y \(4^\circ\) de descalibración el éxito sigue en el 100\,\%, aunque algunas maniobras usan las seis correcciones permitidas.
+\item \textbf{La tabla tolera pocas reglas faltantes.} Sin 5 de las 49 el éxito baja al 89\,\%, y sin 20, al 46\,\%. No repetimos la tolerancia que reportan Kong y Kosko (1992). En nuestra partición solo se activan hasta cuatro reglas a la vez, así que cada una pesa mucho.
 \end{enumerate}
 
 \subsection{Visión artificial: la cámara encuentra la pieza}
@@ -772,7 +798,7 @@ La acción integral la agregamos después del estudio de robustez, no antes. El 
 
 La compensación deseada nos pareció la decisión más barata de la evaluación. La red recibe la referencia en lugar de la medición, y el ruido deja de entrar por la prealimentación. No hubo que reentrenar nada y la sacudida del par bajó de 0,118 a 0,067~N\,m por paso. Quedó como el controlador final.
 
-Con la lógica difusa esperábamos que la tabla ganara, y no ganó. La primera versión, de 35 reglas, entraba al primer intento solo el 20\,\% de las veces. Comparar sus trayectorias con las de un control lineal nos mostró el motivo: cerca de la línea de aproximación el volante corregía poco. Con siete conjuntos por variable, y reglas a fondo fuera de la diagonal, subió al 54\,\%. El lineal ajustado siguió arriba, con 69\,\%. La ventaja de la tabla apareció al alejar el robot del rango de ajuste: ahí el lineal da vueltas y la tabla sigue estacionando. Nos quedamos con ella por eso y porque se corrige regla por regla, no porque sea más precisa.
+Con la lógica difusa la tabla no salió a la primera. La versión inicial, de 35 reglas, entraba al primer intento solo el 20\,\% de las veces: cerca de la línea de aproximación el volante corregía poco. Con siete conjuntos por variable elegidos por nosotros subió al 54\,\%, todavía debajo del lineal. El salto vino del ejercicio de clase: con sus particiones, más finas cerca del centro, y las celdas buscadas en vez de puestas a mano, llegó al 73\,\%. El lineal sigue más centrado cuando todo es ideal. La tabla gana cuando el volante está descalibrado o el robot empieza lejos, y además se corrige regla por regla.
 
 Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño. Y la planta real de la IA B es un escenario que elegimos, no una medición.
 
@@ -788,7 +814,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
 \item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error.
 \item La cámara simulada ubica la pieza con 0,31~mm de error medio, y la punta llega a 0,33~mm de ella en 50 tareas completas. Es un render: con una cámara real el error sería mayor.
-\item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 54\,\%, contra el 69\,\% de un control lineal ajustado, y casi siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%.
+\item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 73\,\%, parecido al 69\,\% de un control lineal ajustado, y siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%. En el ejercicio de clase, cambiar solo la tabla lleva los estacionamientos correctos del 4,6 al 99,9\,\%.
 \end{itemize}
 
 \pagebreak[3]
@@ -800,7 +826,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La pinza cierra de forma ideal: no se simulan el contacto ni un agarre fallido.
 \item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez. Reentrenarla con 40 robots sorteados dio un resultado neutro: sirve igual que la original en el Monte Carlo y peor sobre el robot identificado, porque sus entradas no distinguen un robot de otro.
 \item El sensor ofrece un compromiso: más ganancia da más precisión, pero también más sacudida del par. La observación de \(\omega_n=25\)~rad/s se midió solo sobre la planta real.
-\item El robot móvil es un modelo cinemático sin deslizamiento, y su posición se supone medida. Las dimensiones y la tabla de inferencia son diseño nuestro.
+\item El robot móvil es un modelo cinemático sin deslizamiento, y su posición se supone medida. Las dimensiones son supuestos nuestros.
 \item Las tolerancias del Monte Carlo, el encoder de 12 bits, el límite de 5~N\,m y la planta real de la IA B son supuestos nuestros, no datos del artículo. Todo es simulación.
 \end{itemize}
 
@@ -874,7 +900,7 @@ Los esquemas son propios. Muestran el brazo (figura~\ref{fig:esqbrazo}), su lazo
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
 \item Recorrido de tres puntos: el temario no da las coordenadas ni dice si la pieza se suelta en B. Elegimos C y suponemos que la suelta y la vuelve a agarrar.
 \item El robot móvil (\(0{,}40\times0{,}24\)~m, 0,25~m entre ejes, volante de \(\pm30^\circ\), 0,20~m/s) y la cochera (\(0{,}40\times0{,}50\)~m) son medidas de un robot didáctico elegidas por nosotros. El temario no las da.
-\item La tabla de inferencia es de diseño propio, con el planteo clásico del vehículo en reversa. Si el docente entrega otra, se reemplaza en \texttt{python/estacionamiento.py} y en el script de MATLAB.
+\item Las particiones, el modelo y la ganancia de salida del estacionamiento son los del código de clase. Las 49 celdas de la tabla son diseño nuestro.
 \end{itemize}
 
 \subsection{Cómo reproducir los resultados}
@@ -890,7 +916,8 @@ Desde la raíz del repositorio:
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
 \item Lazo discreto y retenedor: \texttt{python trabajo-final/python/fase4\_discreto.py} (alrededor de 2 minutos).
 \item Recorrido de tres puntos: \texttt{python trabajo-final/python/fase4\_tres\_puntos.py} (unos 6 minutos con 20 procesos).
-\item Estacionamiento: \texttt{python trabajo-final/python/fase4\_estacionamiento.py} (unos cuatro minutos).
+\item Tabla de clase: \texttt{python trabajo-final/python/fase4\_tabla\_clase.py} (segundos).
+\item Estacionamiento: \texttt{python trabajo-final/python/fase4\_estacionamiento.py} (hasta cuatro minutos).
 \item Visión artificial: \texttt{python trabajo-final/python/fase4\_vision.py} (unos 8 minutos).
 \end{itemize}
 En MATLAB Online se corren cinco scripts, como explica \texttt{MANUAL-MATLAB.md}:
@@ -899,7 +926,8 @@ En MATLAB Online se corren cinco scripts, como explica \texttt{MANUAL-MATLAB.md}
 \item \texttt{simular\_fase2\_control}: control nominal.
 \item \texttt{simular\_fase4\_discreto}: lazo discreto y retenedor.
 \item \texttt{simular\_fase4\_tres\_puntos}: recorrido A \(\to\) B \(\to\) C.
-\item \texttt{simular\_fase4\_estacionamiento}: robot móvil.
+\item \texttt{simular\_fase4\_tabla\_clase}: tabla de inferencia de \(7\times7\) en el ejercicio de clase.
+\item \texttt{simular\_fase4\_estacionamiento}: robot móvil con medidas, choques y correcciones.
 \end{itemize}
 Las redes se entrenan con semilla fija.
 

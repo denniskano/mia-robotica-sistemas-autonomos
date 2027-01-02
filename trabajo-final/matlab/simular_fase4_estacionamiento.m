@@ -19,38 +19,40 @@ c.y_decision = c.fondo + c.voladizo + 0.12;
 c.avance = 1.30;
 c.max_x_boca = 0.05;  c.max_fi_boca = deg2rad(10);
 
-%% Tabla de direccion: filas fi (NG a PG), columnas x (NG a PG)
-conj = {'NG', 'NM', 'NP', 'CE', 'PP', 'PM', 'PG'};
-conj_delta = {'NG', 'NP', 'CE', 'PP', 'PG'};
-tabla = {'NG' 'NG' 'NG' 'NG' 'NG' 'NG' 'NP'
-         'NG' 'NG' 'NG' 'NG' 'NG' 'CE' 'PG'
-         'NG' 'NG' 'NG' 'NP' 'CE' 'PG' 'PG'
-         'NG' 'NG' 'NP' 'CE' 'PP' 'PG' 'PG'
-         'NG' 'NG' 'CE' 'PP' 'PG' 'PG' 'PG'
-         'NG' 'CE' 'PG' 'PG' 'PG' 'PG' 'PG'
-         'PP' 'PG' 'PG' 'PG' 'PG' 'PG' 'PG'};
-[~, indice] = ismember(tabla, conj_delta);
+%% Tabla de inferencia 7 x 7: la del ejercicio de clase (simular_fase4_tabla_clase)
+% Salida: 0 NB, 1 NM, 2 NS, 3 ZE (volante recto), 4 PS, 5 PM, 6 PB.
+% En clase el plano esta girado media vuelta: la columna es -x y la fila es fi = phi - 90.
+nombres_fi = {'RB', 'RU', 'RV', 'VE', 'LV', 'LU', 'LB'};
+nombres_x = {'LE', 'LEC', 'LC', 'CE', 'RC', 'RIC', 'RI'};
+nombres_delta = {'NB', 'NM', 'NS', 'ZE', 'PS', 'PM', 'PB'};
+reglas.tabla = [4 2 1 0 0 0 0
+                4 2 1 0 0 0 0
+                6 5 2 0 0 0 0
+                6 6 5 3 1 0 0
+                6 6 6 6 4 1 0
+                6 6 6 6 5 4 2
+                6 6 6 6 5 4 2];
 
-% Los picos extremos de la salida (+-45 grados) no tienen regla: completan los triangulos.
-reglas.picos_fi = deg2rad([-90 -32 -10 0 10 32 90]);
-reglas.picos_x = [-1.00 -0.35 -0.10 0 0.10 0.35 1.00];
-reglas.salida = deg2rad([-45 -30 -15 0 15 30 45]);
-reglas.tabla = indice + 1;
+% Picos de los triangulos. Las distancias van a escala: la batalla de clase mide 12.
+reglas.picos_fi = deg2rad([-135 -67.5 -23.5 0 23.5 67.5 135]);
+reglas.picos_x = c.batalla / 12 * [-40 -20 -8 0 8 20 40];   % m, para -x
+reglas.salida = deg2rad([-60 -15.5 -6.5 0 6.5 15.5 60]);
+reglas.ganancia = 1.5;
 
 % Tabla de velocidad: CERO -> PARAR, CERCA -> LENTO, MEDIA -> MEDIO, LEJOS -> RAPIDO
 vel.picos_d = [0 0.10 0.40 1.00];
 vel.salida = [-0.20 -0.12 -0.06 0 0.06 0.12 0.20];
-vel.tabla = 4:7;
+vel.tabla = 3:6;
 
 %% Un paso de inferencia, regla por regla
 x = 0.20;  fi = deg2rad(-20);
-w = min(pertenencias(fi, reglas.picos_fi)', pertenencias(x, reglas.picos_x));
+w = min(pertenencias(fi, reglas.picos_fi)', pertenencias(-x, reglas.picos_x));
 fprintf('Inferencia en x = %.2f m, fi = %.0f grados\n', x, rad2deg(fi));
 for i = 1:7
     for j = 1:7
         if w(i, j) > 0
-            fprintf('  SI fi es %s Y x es %s ENTONCES delta es %s   (fuerza %.3f)\n', ...
-                conj{i}, conj{j}, tabla{i, j}, w(i, j));
+            fprintf('  SI fi es %s Y -x es %s ENTONCES delta es %d %s   (fuerza %.3f)\n', ...
+                nombres_fi{i}, nombres_x{j}, reglas.tabla(i, j), nombres_delta{reglas.tabla(i, j) + 1}, w(i, j));
         end
     end
 end
@@ -135,11 +137,12 @@ w(i) = 1 - w(i + 1);
 end
 
 function y = centroide(fuerza, tabla, picos)
+% tabla: indice de la particion de salida de cada regla, desde 0.
 % Mamdani: recorta cada conjunto de salida (minimo), los une (maximo) y toma el centroide.
 u = linspace(picos(1), picos(end), 241);
 mu = zeros(size(u));
 for s = 1:numel(picos)
-    alfa = max([0; fuerza(tabla == s)]);
+    alfa = max([0; fuerza(tabla == s - 1)]);
     if alfa > 0
         vertice = double(1:numel(picos) == s);
         mu = max(mu, min(alfa, interp1(picos, vertice, u)));
@@ -149,8 +152,8 @@ y = sum(u .* mu) / sum(mu);
 end
 
 function delta = direccion_difusa(x, fi, reglas, c)
-w = min(pertenencias(fi, reglas.picos_fi)', pertenencias(x, reglas.picos_x));
-delta = centroide(w, reglas.tabla, reglas.salida);
+w = min(pertenencias(fi, reglas.picos_fi)', pertenencias(-x, reglas.picos_x));
+delta = reglas.ganancia * centroide(w, reglas.tabla, reglas.salida);
 delta = min(max(delta, -c.delta_max), c.delta_max);
 end
 

@@ -26,6 +26,7 @@ from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 
 import estacionamiento as es
+import tabla_clase as tc
 from difusa import SistemaMamdani, pertenencias
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -98,10 +99,10 @@ def celda_mapa(args):
 def sin_reglas(args):
     """Borra n reglas al azar de la tabla de direccion y estaciona desde el inicio i."""
     i, n = args
-    tabla = es.TABLA_DIRECCION.ravel() + 1
+    tabla = es.TABLA_DIRECCION.flatten()
     tabla[np.random.default_rng([SEMILLA + 2, i]).permutation(tabla.size)[:n]] = -1
-    s = SistemaMamdani([es.PICOS_FI, es.PICOS_X], tabla.reshape(7, 7), es.SALIDA_DELTA)
-    return _fila(es.estacionar(inicio(i), lambda x, fi: s.inferir(fi, x)))
+    s = SistemaMamdani([es.PICOS_FI, es.PICOS_X], tabla.reshape(7, 7), es.PICOS_DELTA)
+    return _fila(es.estacionar(inicio(i), lambda x, fi: es.direccion_difusa(x, fi, s)))
 
 
 def resumen(filas):
@@ -121,9 +122,10 @@ def resumen(filas):
 def ejemplo():
     """Reglas activas en el estado EJEMPLO, para mostrar la inferencia paso a paso."""
     x, fi = EJEMPLO
-    w = es.DIRECCION.activaciones(fi, x)
-    reglas = [{"fi": es.CONJUNTOS[i], "x": es.CONJUNTOS[j], "fuerza": float(w[i, j]),
-               "delta": es.CONJ_DELTA[es.TABLA_DIRECCION[i, j]]} for i, j in np.argwhere(w > 0)]
+    w = es.DIRECCION.activaciones(fi, -x)
+    reglas = [{"fi": tc.NOMBRES_PHI[i], "x": tc.NOMBRES_X[j], "fuerza": float(w[i, j]),
+               "indice": int(es.TABLA_DIRECCION[i, j]),
+               "delta": tc.NOMBRES_DELTA[es.TABLA_DIRECCION[i, j]]} for i, j in np.argwhere(w > 0)]
     return {"x_m": x, "fi_deg": float(np.rad2deg(fi)), "reglas": reglas,
             "delta_deg": float(np.rad2deg(es.direccion_difusa(x, fi)))}
 
@@ -151,17 +153,16 @@ def _robot(ax, e, **kw):
 
 def figura_conjuntos():
     fig, axs = plt.subplots(2, 2, figsize=(11, 5), constrained_layout=True)
-    datos = (("Corrimiento x (m)", es.PICOS_X, es.CONJUNTOS, 1.2),
-             ("Angulo fi (grados)", np.rad2deg(es.PICOS_FI), es.CONJUNTOS, 110),
-             ("Salida: direccion delta (grados)", np.rad2deg(es.SALIDA_DELTA),
-              ("",) + es.CONJ_DELTA + ("",), 45),
+    datos = (("Corrimiento -x (m)", es.PICOS_X, tc.NOMBRES_X, 1.0),
+             ("Angulo fi (grados)", np.rad2deg(es.PICOS_FI), tc.NOMBRES_PHI, 150),
+             ("Salida: direccion delta (grados)", np.rad2deg(es.PICOS_DELTA), tc.NOMBRES_DELTA, 60),
              ("Distancia al fondo (m)", es.PICOS_DIST, es.CONJ_DIST, 1.2))
     for ax, (titulo, picos, nombres, lim) in zip(axs.flat, datos):
         u = np.linspace(min(picos[0], -lim) if picos[0] < 0 else 0, lim, 2001)
         for k, (mu, n) in enumerate(zip(pertenencias(u, picos), nombres)):
             if n:
                 ax.plot(u, mu, color=AZUL, lw=1.8)
-                ax.text(picos[k], 1.03 + 0.10 * (k % 2 if len(nombres) == 7 and lim != 45 else 0), n,
+                ax.text(picos[k], 1.03 + 0.10 * (k % 2 if len(nombres) == 7 else 0), n,
                         ha="center", va="bottom", fontsize=8, color=TINTA)
         ax.set(ylim=(0, 1.28), yticks=(0, 0.5, 1), xlim=(u[0], u[-1]))
         ax.set_title(titulo, fontsize=10, color=TINTA)
@@ -171,28 +172,28 @@ def figura_conjuntos():
     _figura(fig, "f4_difusa_conjuntos.png")
 
 
-def _dibujar_tabla(ax, fuente=10):
-    ax.imshow(es.TABLA_DIRECCION, cmap=DIVERGENTE, vmin=-0.6, vmax=4.6)
+def _dibujar_tabla(ax, fuente=13):
+    ax.imshow(es.TABLA_DIRECCION, cmap=DIVERGENTE, vmin=-0.9, vmax=6.9)
     for i in range(7):
         for j in range(7):
-            ax.text(j, i, es.CONJ_DELTA[es.TABLA_DIRECCION[i, j]], ha="center", va="center",
+            ax.text(j, i, es.TABLA_DIRECCION[i, j], ha="center", va="center",
                     fontsize=fuente, color=TINTA)
-    ax.set_xticks(range(7), ["%s\n%g" % (c, v) for c, v in zip(es.CONJUNTOS, es.PICOS_X)])
-    ax.set_yticks(range(7), ["%s  %.0f" % (c, v) for c, v in
-                             zip(es.CONJUNTOS, np.rad2deg(es.PICOS_FI))])
+    ax.set_xticks(range(7), ["%s\n%.2f" % (c, v) for c, v in zip(tc.NOMBRES_X, es.PICOS_X)])
+    ax.set_yticks(range(7), ["%s  %g" % (c, v) for c, v in
+                             zip(tc.NOMBRES_PHI, np.rad2deg(es.PICOS_FI))])
     ax.set_xticks(np.arange(-0.5, 7), minor=True)
     ax.set_yticks(np.arange(-0.5, 7), minor=True)
     ax.grid(which="minor", color="white", lw=2)
     ax.tick_params(which="both", length=0, colors=GRIS, labelsize=8)
     ax.spines[:].set_visible(False)
-    ax.set_xlabel("x (m): izquierda a derecha", color=GRIS)
+    ax.set_xlabel("-x (m)", color=GRIS)
     ax.set_ylabel("fi (grados)", color=GRIS)
 
 
 def figura_tabla():
     fig, axs = plt.subplots(1, 2, figsize=(11, 4.8), constrained_layout=True)
     _dibujar_tabla(axs[0])
-    axs[0].set_title("Tabla de inferencia: 49 reglas", fontsize=11, color=TINTA)
+    axs[0].set_title("Tabla de clase: 0 = NB, 3 = recto, 6 = PB", fontsize=11, color=TINTA)
     x, fi = np.linspace(-1.5, 1.5, 121), np.deg2rad(np.linspace(-180, 180, 121))
     z = np.rad2deg([[es.direccion_difusa(a, b) for a in x] for b in fi])
     m = axs[1].pcolormesh(x, np.rad2deg(fi), z, cmap=DIVERGENTE, vmin=-30, vmax=30, shading="gouraud")
@@ -283,13 +284,13 @@ def animar(s, ruta, rapidez=4, fps=20, dpi=90):
         linea.set_data(e[:k + 1, 0], e[:k + 1, 1])
         cuerpo.set_xy(es.esquinas(e[k + 1]))
         fi = es.envolver(e[k, 2])
-        w = es.DIRECCION.activaciones(fi, e[k, 0] if r["reversa"][k] else 0.0)
+        w = es.DIRECCION.activaciones(fi, -e[k, 0] if r["reversa"][k] else 0.0)
         for i in range(7):
             for j in range(7):
                 marcas[i][j].set_linewidth(5 * w[i, j])
         ax.set_title("t = %.0f s   %s" % (r["t"][k], "reversa" if r["reversa"][k] else
                                           "adelante: se endereza"), fontsize=11, color=TINTA)
-        at.set_title("Reglas activas (borde) -> volante %+.0f grados" % np.rad2deg(r["delta"][k]),
+        at.set_title("Reglas activas (borde): volante %+.0f grados" % np.rad2deg(r["delta"][k]),
                      fontsize=11, color=TINTA)
 
     ani = animation.FuncAnimation(fig, dibujar, frames=cuadros)
@@ -327,8 +328,8 @@ def main():
 
     print("1. Inferencia en x = %.2f m, fi = %.0f grados" % (ej["x_m"], ej["fi_deg"]))
     for r in ej["reglas"]:
-        print("   SI fi es %s Y x es %s ENTONCES delta es %s   (fuerza %.3f)" % (
-            r["fi"], r["x"], r["delta"], r["fuerza"]))
+        print("   SI fi es %s Y -x es %s ENTONCES delta es %d %s   (fuerza %.3f)" % (
+            r["fi"], r["x"], r["indice"], r["delta"], r["fuerza"]))
     print("   centroide: delta = %.2f grados" % ej["delta_deg"])
     print("\n2. Monte Carlo: %d posiciones iniciales" % N_MC)
     print("%-16s %-15s %7s %8s %13s %15s %14s" % (
